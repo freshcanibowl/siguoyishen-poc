@@ -28,6 +28,10 @@ const I18N = {
     glucose: '最近血糖 (空腹)', bp: '晨起血压', recGlucose: '+ 记血糖', recBP: '+ 记血压',
     camTitle: 'AI 餐盘 / 化验单识别', camHint: '演示模式：点击按钮模拟拍摄并分析', simShoot: '📸 模拟拍摄杂菜饭',
     camModeFood: '🍱 拍餐盘', camModeLab: '📄 扫化验单', camSwipeHint: '左右滑动切换模式',
+    camModeDevice: '📟 扫设备', camModePill: '💊 扫药盒',
+    ocrDeviceTitle: '设备屏幕识别结果 (请确认)', ocrConfirm: '✅ 确认回填并保存', ocrDeviceHint: '血压计 / 血糖仪屏幕已读取，请核对数值',
+    ocrPillTitle: '药盒/药袋识别 · 用药时间表已生成', ocrPillHint: '已自动创建以下服药提醒 (可在我的药箱调整)', ocrPillSaved: '✅ 用药时间表已生效，将按时提醒',
+    archiveTitle: '📄 化验单存档墙', archiveView: '查看',
     ocrTitle: '化验单 OCR 自动提取', ocrSaved: '✅ 已存入化验单档案墙', ocrLipid: '血脂四项', ocrRenal: '护肾三项',
     voiceHint: '🎤 按住说话，松开结束（演示）', voiceListening: '🎤 正在聆听…（演示：松开自动识别）',
     voiceResult: '语音识别结果', voiceParsed: '“早上空腹血糖 6.5，血压 130/85”', voiceApplied: '✅ 已自动填入血糖 6.5 与血压 130/85',
@@ -60,6 +64,10 @@ const I18N = {
     glucose: 'Latest glucose (fasting)', bp: 'Morning BP', recGlucose: '+ Log glucose', recBP: '+ Log BP',
     camTitle: 'AI meal / lab report scan', camHint: 'Demo: tap to simulate capture & analysis', simShoot: '📸 Simulate Nasi Campur scan',
     camModeFood: '🍱 Meal plate', camModeLab: '📄 Lab report', camSwipeHint: 'Swipe to switch modes',
+    camModeDevice: '📟 Scan device', camModePill: '💊 Scan med box',
+    ocrDeviceTitle: 'Device screen reading (please confirm)', ocrConfirm: '✅ Confirm & save', ocrDeviceHint: 'BP meter / glucose meter screen read — verify values',
+    ocrPillTitle: 'Med box OCR · schedule generated', ocrPillHint: 'The following med reminders were created (editable in medbox)', ocrPillSaved: '✅ Schedule active — reminders will fire on time',
+    archiveTitle: '📄 Lab report archive wall', archiveView: 'View',
     ocrTitle: 'Lab report OCR auto-extract', ocrSaved: '✅ Saved to lab archive wall', ocrLipid: 'Lipid panel (4)', ocrRenal: 'Renal panel (3)',
     voiceHint: '🎤 Hold to speak, release to finish (demo)', voiceListening: '🎤 Listening… (demo: release to recognize)',
     voiceResult: 'Speech result', voiceParsed: '“Fasting glucose 6.5, BP 130/85 this morning”', voiceApplied: '✅ Auto-filled glucose 6.5 and BP 130/85',
@@ -287,7 +295,8 @@ function renderLabs(){
     <div class="text-sm font-bold text-teal-800 mb-1">${t('attrTitle')}</div>
     <p class="text-sm text-slate-700 leading-relaxed">${t('attr1')}</p>
   </div>
-  ${doctorDashboard()}`;
+  ${doctorDashboard()}
+  ${labArchiveWall()}`;
   switchMetric(0);
 }
 function doctorDashboard(){
@@ -370,16 +379,30 @@ function renderFamily(){
 function openSheet(id){ document.getElementById(id).classList.remove('hidden'); }
 function closeSheet(id){ document.getElementById(id).classList.add('hidden'); }
 
-/* ---- camera / AI meal + lab OCR (simulated) ---- */
+/* ---- camera / AI meal + lab OCR + device OCR + med box (simulated) ---- */
+const CAM_MODES = ['food','lab','device','pill'];
 let camMode = 'food';
 function swipeCam(dir){
-  camMode = dir==='left' ? 'lab' : 'food';
-  const f=document.getElementById('cam-tab-food'), l=document.getElementById('cam-tab-lab');
-  if(f&&l){ f.className = camMode==='food' ? 'px-4 py-2.5 min-h-[44px] bg-teal-600 text-white text-sm font-bold rounded-xl' : 'px-4 py-2.5 min-h-[44px] bg-slate-800 text-slate-300 text-sm font-bold rounded-xl';
-            l.className = camMode==='lab'  ? 'px-4 py-2.5 min-h-[44px] bg-teal-600 text-white text-sm font-bold rounded-xl' : 'px-4 py-2.5 min-h-[44px] bg-slate-800 text-slate-300 text-sm font-bold rounded-xl'; }
-  const shoot=document.getElementById('btn-shoot'); if(shoot) shoot.innerText = camMode==='lab' ? '📄 ' + t('simShoot').replace('📸 ','').replace('杂菜饭','化验单') : t('simShoot');
+  let i = CAM_MODES.indexOf(camMode);
+  i = dir==='left' ? Math.min(CAM_MODES.length-1, i+1) : Math.max(0, i-1);
+  camMode = CAM_MODES[i];
+  renderCamTabs();
+}
+function renderCamTabs(){
+  CAM_MODES.forEach(m=>{
+    const b=document.getElementById('cam-tab-'+m); if(!b) return;
+    b.className = `px-3 py-2.5 min-h-[44px] text-sm font-bold rounded-xl ${camMode===m?'bg-teal-600 text-white':'bg-slate-800 text-slate-300'}`;
+  });
+  const frame=document.getElementById('cam-frame');
+  if(frame) frame.textContent = {food:'🍛',lab:'📋',device:'📟',pill:'💊'}[camMode];
+  const shoot=document.getElementById('btn-shoot');
+  if(shoot) shoot.innerText = {food:t('simShoot'),
+    lab:'📄 '+(state.lang==='en'?'Simulate lab report scan':'模拟拍摄化验单'),
+    device:'📟 '+(state.lang==='en'?'Simulate device scan':'模拟拍摄血压计屏幕'),
+    pill:'💊 '+(state.lang==='en'?'Simulate med box scan':'模拟拍摄药盒/药袋')}[camMode];
 }
 function openCamera(){
+  camMode = 'food';
   const ov=document.getElementById('overlays');
   ov.innerHTML=`
   <div id="cam-view" class="absolute inset-0 bg-slate-900/95 z-40 flex flex-col items-center justify-center px-6"
@@ -387,8 +410,10 @@ function openCamera(){
     <div class="text-white text-lg font-bold mb-2">${t('camTitle')}</div>
     <div class="text-slate-300 text-sm mb-1">${t('camSwipeHint')}</div>
     <div class="flex gap-2 mb-4">
-      <button id="cam-tab-food" onclick="swipeCam('right')" class="px-4 py-2.5 min-h-[44px] bg-teal-600 text-white text-sm font-bold rounded-xl">${t('camModeFood')}</button>
-      <button id="cam-tab-lab" onclick="swipeCam('left')" class="px-4 py-2.5 min-h-[44px] bg-slate-800 text-slate-300 text-sm font-bold rounded-xl">${t('camModeLab')}</button>
+      <button id="cam-tab-food" onclick="camMode='food';renderCamTabs()" class="px-3 py-2.5 min-h-[44px] text-sm font-bold rounded-xl bg-teal-600 text-white">${t('camModeFood')}</button>
+      <button id="cam-tab-lab" onclick="camMode='lab';renderCamTabs()" class="px-3 py-2.5 min-h-[44px] text-sm font-bold rounded-xl bg-slate-800 text-slate-300">${t('camModeLab')}</button>
+      <button id="cam-tab-device" onclick="camMode='device';renderCamTabs()" class="px-3 py-2.5 min-h-[44px] text-sm font-bold rounded-xl bg-slate-800 text-slate-300">${t('camModeDevice')}</button>
+      <button id="cam-tab-pill" onclick="camMode='pill';renderCamTabs()" class="px-3 py-2.5 min-h-[44px] text-sm font-bold rounded-xl bg-slate-800 text-slate-300">${t('camModePill')}</button>
     </div>
     <div class="w-56 h-56 rounded-3xl border-4 border-dashed border-teal-400 flex items-center justify-center text-7xl mb-6" id="cam-frame">🍛</div>
     <button id="btn-shoot" onclick="simulateScan(this)" class="px-6 py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-700 text-white text-lg font-bold rounded-2xl">${t('simShoot')}</button>
@@ -406,12 +431,56 @@ function camTouchEnd(e){
 function closeOverlay(){ document.getElementById('overlays').innerHTML=''; }
 function simulateScan(btn){
   btn.disabled=true;
-  const isLab = camMode==='lab';
-  if(document.getElementById('cam-frame')) document.getElementById('cam-frame').textContent = isLab?'📋':'🍛';
+  const mode = camMode;
+  const glyphs={food:'🍛',lab:'📋',device:'📟',pill:'💊'};
+  if(document.getElementById('cam-frame')) document.getElementById('cam-frame').textContent = glyphs[mode];
   btn.innerText=t('searching');
   setTimeout(()=>{
     const ov=document.getElementById('overlays');
-    if(isLab){
+    if(mode==='device'){
+      // simulated BP/glucose meter screen OCR → value confirmation dialog
+      ov.innerHTML=`
+      <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
+        <div class="bg-[#F4F6F9] rounded-t-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-900">📟 ${t('ocrDeviceTitle')}</span>
+            <button onclick="closeOverlay()" class="text-slate-400 text-2xl px-2">✕</button></div>
+          <div class="text-xs text-slate-500">${t('ocrDeviceHint')}</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 bg-white rounded-2xl border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-1">💓 血压计</div>
+              <div class="text-3xl font-extrabold tabular-nums text-emerald-700">132 / 84</div>
+              <div class="text-xs text-slate-500 mt-0.5">心率 <span class="font-bold tabular-nums">74</span> bpm</div>
+            </div>
+            <div class="p-4 bg-white rounded-2xl border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-1">🩸 血糖仪</div>
+              <div class="text-3xl font-extrabold tabular-nums text-emerald-700">6.7</div>
+              <div class="text-xs text-slate-500 mt-0.5">mmol/L · 空腹</div>
+            </div>
+          </div>
+          <button id="dev-confirm" onclick="confirmDeviceOCR()" class="w-full py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-800 text-white text-lg font-bold rounded-xl">${t('ocrConfirm')}</button>
+        </div>
+      </div>`;
+      return;
+    }
+    if(mode==='pill'){
+      const pills=[['二甲双胍 500mg','早餐后 · 午餐后 · 晚餐后','bg-sky-50 border-sky-200 text-sky-800'],
+                   ['达格列净 10mg','早餐后 每日1次','bg-purple-50 border-purple-200 text-purple-800'],
+                   ['洛汀新 5mg','睡前 每日1次','bg-emerald-50 border-emerald-200 text-emerald-800']];
+      ov.innerHTML=`
+      <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
+        <div class="bg-[#F4F6F9] rounded-t-3xl p-5 max-h-[90%] overflow-y-auto no-scrollbar space-y-3">
+          <div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-900">💊 ${t('ocrPillTitle')}</span>
+            <button onclick="closeOverlay()" class="text-slate-400 text-2xl px-2">✕</button></div>
+          <div class="text-xs text-slate-500">${t('ocrPillHint')}</div>
+          ${pills.map(([n,s,c])=>`<div class="p-3 bg-white rounded-xl border border-slate-200">
+            <div class="text-sm font-extrabold text-slate-900">${n}</div>
+            <div class="text-xs font-bold mt-1 px-2 py-1 rounded-lg inline-block border ${c}">⏰ ${s}</div></div>`).join('')}
+          <button onclick="confirmPillOCR()" class="w-full py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-800 text-white text-lg font-bold rounded-xl">${t('ocrConfirm')}</button>
+        </div>
+      </div>`;
+      return;
+    }
+    if(mode==='lab'){
       const rows=[['LDL-C','2.1','green','●'],['甘油三酯 TG','1.4','green','●'],['HDL-C','1.0','amber','▲'],['总胆固醇 TC','4.3','green','●'],
                   ['血肌酐 Creatinine','102','amber','▲'],['eGFR','68','amber','▲'],['uACR','4.2','amber','▲']];
       ov.innerHTML=`
@@ -518,7 +587,42 @@ function startWalk(){
   const b=document.getElementById('walk-banner'); if(b) b.classList.remove('hidden');
 }
 
-/* ---- quick entry sheets ---- */
+/* ---- lab report archive (timeline wall) ---- */
+const LAB_ARCHIVE = [
+  {date:'2026-11-10', place:'Sunway Medical 综合复查', items:[['HbA1c','6.8%','green'],['eGFR','68','amber'],['uACR','4.2','amber']]},
+  {date:'2026-08-14', place:'Klinik Kesihatan 常规复诊', items:[['HbA1c','7.2%','amber'],['eGFR','71','green'],['uACR','3.8','green']]},
+  {date:'2026-05-20', place:'Gleneagles 专科门诊', items:[['LDL-C','2.4','green'],['eGFR','74','green'],['uACR','3.5','green']]},
+];
+function labArchiveWall(){
+  return `
+  <div class="bg-white p-4 rounded-2xl border border-slate-200">
+    <div class="text-base font-bold text-slate-900 mb-3">${t('archiveTitle')}</div>
+    <div class="relative pl-5 border-l-2 border-slate-200 space-y-3">
+      ${LAB_ARCHIVE.map(r=>`
+      <div class="relative">
+        <div class="absolute -left-[27px] top-3 w-3.5 h-3.5 rounded-full bg-teal-600 border-2 border-white"></div>
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-extrabold text-slate-900">${r.date} · ${r.place}</span>
+            <button onclick="alert('演示：打开 ${r.date} 原始化验单图片与 OCR 结果')" class="text-xs font-bold text-teal-700 underline">${t('archiveView')}</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${r.items.map(([n,v,k])=>`<span class="px-2 py-1 rounded-lg text-xs font-bold tabular-nums" style="color:${T[k].fg};background:${T[k].bg}">${n} ${v}</span>`).join('')}
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function confirmDeviceOCR(){
+  state.bp={sys:132,dia:84,hr:74}; state.glucose={value:6.7,slot:'空腹'};
+  closeOverlay(); renderHome();
+}
+function confirmPillOCR(){
+  closeOverlay(); renderHome();
+  alert('💊 ' + t('ocrPillSaved'));
+}
+
 function chipRow(){ return t('chips').map(c=>`<button type="button" onclick="this.classList.toggle('bg-teal-100');this.classList.toggle('border-teal-600')" class="px-3 py-2.5 min-h-[44px] bg-slate-100 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-full active:scale-95">${c}</button>`).join(''); }
 function buildSheets(){
   const ov=document.createElement('div');
@@ -574,12 +678,14 @@ function buildSheets(){
   const g=document.getElementById('g-val');
   g.addEventListener('input',()=>{ document.getElementById('g-save').disabled = !g.value; });
 }
+/* ---- quick entry sheets ---- */
 function saveGlucose(){
   const v=parseFloat(document.getElementById('g-val').value);
   if(!v) return;
   state.glucose={value:v,slot:'manual'};
   closeSheet('sheet-glucose'); renderHome();
 }
+
 function saveBP(){
   const s=parseInt(document.getElementById('b-sys').value), d=parseInt(document.getElementById('b-dia').value), h=parseInt(document.getElementById('b-hr').value)||0;
   if(!s||!d) return;
