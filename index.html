@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-MY">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>四高一肾 · 智能护航 — POC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:'Inter','Noto Sans SC',system-ui,sans-serif;background:#E2E8F0;}
+  .tabular-nums{font-variant-numeric:tabular-nums;}
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 md:p-6">
+<div class="w-full max-w-[400px] h-[820px] bg-[#F4F6F9] rounded-[40px] border-[10px] border-slate-900 shadow-2xl overflow-hidden flex flex-col relative">
+
+  <!-- ============ LOGIN VIEW ============ -->
+  <div id="view-login" class="flex-1 flex flex-col items-center justify-center px-8 text-center">
+    <div class="w-20 h-20 rounded-3xl bg-[#0F766E] flex items-center justify-center text-4xl mb-6">🛡️</div>
+    <h1 class="text-3xl font-extrabold text-slate-900">四高一肾 · 智能护航</h1>
+    <p class="mt-3 text-base text-slate-500 leading-relaxed">糖尿病 · 高血压 · 高血脂 · 慢性肾病<br />3 步触达 · 零键盘输入 · AI 主动提醒</p>
+    <div class="mt-8 w-full space-y-3">
+      <button onclick="doLogin('patient')" class="w-full py-4 bg-[#0F766E] hover:bg-teal-800 active:scale-95 text-white text-lg font-bold rounded-2xl shadow-md">🧑‍🦳 我的患者本人登录 (陈先生)</button>
+      <button onclick="doLogin('family')" class="w-full py-4 bg-white border-2 border-slate-300 hover:bg-slate-50 active:scale-95 text-slate-700 text-lg font-bold rounded-2xl">👧 家人/子女绑定登录</button>
+    </div>
+    <p class="mt-6 text-sm text-slate-400">Demo 原型 · 所有 AI 分析为模拟数据，不构成诊疗建议</p>
+  </div>
+
+  <!-- ============ APP VIEW ============ -->
+  <div id="view-app" class="hidden flex-1 flex flex-col">
+    <!-- header -->
+    <div class="bg-white px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between shrink-0">
+      <div>
+        <div class="text-sm text-slate-500 font-medium" id="txt-greeting">早安，陈先生</div>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded" id="txt-clinic">绑定 Sunway 合作诊所</span>
+          <button onclick="toggleLang()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">🌐 <span id="lang-label">华</span></button>
+        </div>
+      </div>
+      <button onclick="openSOS()" class="px-3 py-2.5 bg-red-700 hover:bg-red-800 active:scale-95 text-white text-sm font-extrabold rounded-full shadow-sm animate-pulse min-h-[48px]" id="btn-sos">🚨 <span id="btn-sos-text">生病/急救</span></button>
+    </div>
+
+    <!-- content -->
+    <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4" id="content-area">
+      <div id="tab-home" class="space-y-4"></div>
+      <div id="tab-eat" class="hidden space-y-4"></div>
+      <div id="tab-labs" class="hidden space-y-4"></div>
+      <div id="tab-family" class="hidden space-y-4"></div>
+    </div>
+
+    <!-- bottom nav -->
+    <div class="bg-white border-t border-slate-200 px-4 pt-2 pb-4 shrink-0 relative">
+      <div class="flex items-end justify-between">
+        <button onclick="switchTab('home')" data-nav="home" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">🏠</span><span class="text-xs font-bold" id="nav-home">今日护航</span></button>
+        <button onclick="switchTab('eat')" data-nav="eat" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">🍱</span><span class="text-xs font-bold" id="nav-eat">饮食营养</span></button>
+        <div class="w-16"></div>
+        <button onclick="switchTab('labs')" data-nav="labs" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">📊</span><span class="text-xs font-bold" id="nav-labs">指标化验</span></button>
+        <button onclick="switchTab('family')" data-nav="family" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">👧</span><span class="text-xs font-bold" id="nav-family">我的家人</span></button>
+      </div>
+      <button onclick="openCamera()" class="absolute left-1/2 -translate-x-1/2 -top-7 w-16 h-16 rounded-full bg-[#0F766E] hover:bg-teal-800 active:scale-90 text-white text-2xl shadow-lg border-4 border-white flex items-center justify-center" aria-label="拍餐盘/扫化验单">📸</button>
+    </div>
+  </div>
+
+  <!-- overlays (built by later slices) -->
+  <div id="overlays"></div>
+</div>
+
+<script id="app-logic" src="app.js"></script>
+</body>
+</html>
