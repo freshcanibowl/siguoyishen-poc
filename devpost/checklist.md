@@ -28,3 +28,6 @@ mode: fast (autonomous goal session; hands-on checks documented inline)
 - [x] devpost/app-map.html written and recorded
 
 ## Revisions
+
+## Revisions (audit round)
+- Added missing objective features per completion audit: 🎤 voice long-press entry on central 📸 button (600ms threshold, click still opens camera), CKD weight/edema self-check card with >2kg/3-day fluid-retention alert, camera mode switcher (meal plate ⇄ lab report via tabs or left/right swipe) with lab OCR result sheet showing lipid 4 + renal 3 items and auto CKD-mode switch notice, doctor/family risk dashboard table (patient/TIR/risk metrics/events/SLA columns) appended to labs tab, causal-attribution plain-language card on home and labs. Verified via node --check + headless smoke of all flows (zh + en). Commit: `revision: voice long-press, weight/edema, lab OCR, doctor dashboard, causal attribution`.

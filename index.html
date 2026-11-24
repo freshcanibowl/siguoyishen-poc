@@ -58,7 +58,7 @@
         <button onclick="switchTab('labs')" data-nav="labs" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">📊</span><span class="text-xs font-bold" id="nav-labs">指标化验</span></button>
         <button onclick="switchTab('family')" data-nav="family" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">👧</span><span class="text-xs font-bold" id="nav-family">我的家人</span></button>
       </div>
-      <button onclick="openCamera()" class="absolute left-1/2 -translate-x-1/2 -top-7 w-16 h-16 rounded-full bg-[#0F766E] hover:bg-teal-800 active:scale-90 text-white text-2xl shadow-lg border-4 border-white flex items-center justify-center" aria-label="拍餐盘/扫化验单">📸</button>
+      <button id="btn-cam" onclick="openCamera()" ontouchstart="voiceLongPressStart(event)" ontouchend="voiceLongPressEnd(event)" onmousedown="voiceLongPressStart(event)" onmouseup="voiceLongPressEnd(event)" oncontextmenu="return false" class="absolute left-1/2 -translate-x-1/2 -top-7 w-16 h-16 rounded-full bg-[#0F766E] hover:bg-teal-800 active:scale-90 text-white text-2xl shadow-lg border-4 border-white flex items-center justify-center" aria-label="拍餐盘/扫化验单 · 长按语音记一下">📸</button>
     </div>
   </div>
 

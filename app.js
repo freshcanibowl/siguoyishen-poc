@@ -3,7 +3,7 @@
 
 /* ===================== state ===================== */
 const state = {
-  lang: 'zh', ckd: true, medsTaken: false, waterMl: 0,
+  lang: 'zh', ckd: true, medsTaken: false, waterMl: 0, edema: -1, weight3d: 0.3,
   glucose: {value: 6.4, slot: '空腹'}, bp: {sys: 126, dia: 78, hr: 72},
   sos: {mode: 'pick', round: 0, timer: null}, walkTimer: null,
 };
@@ -27,6 +27,15 @@ const I18N = {
     waterTitle: '今日饮水刻度杯', waterGoal: '医生建议上限 1500ml',
     glucose: '最近血糖 (空腹)', bp: '晨起血压', recGlucose: '+ 记血糖', recBP: '+ 记血压',
     camTitle: 'AI 餐盘 / 化验单识别', camHint: '演示模式：点击按钮模拟拍摄并分析', simShoot: '📸 模拟拍摄杂菜饭',
+    camModeFood: '🍱 拍餐盘', camModeLab: '📄 扫化验单', camSwipeHint: '左右滑动切换模式',
+    ocrTitle: '化验单 OCR 自动提取', ocrSaved: '✅ 已存入化验单档案墙', ocrLipid: '血脂四项', ocrRenal: '护肾三项',
+    voiceHint: '🎤 按住说话，松开结束（演示）', voiceListening: '🎤 正在聆听…（演示：松开自动识别）',
+    voiceResult: '语音识别结果', voiceParsed: '“早上空腹血糖 6.5，血压 130/85”', voiceApplied: '✅ 已自动填入血糖 6.5 与血压 130/85',
+    weightTitle: '体重与水肿自检', weightAlert: '⚠️ 3 天内体重上升 > 2kg — 提示水潴留风险，请联系护理团队确认', weightOk: '✅ 已记录，交由护理团队核查',
+    edemaNone: '无水肿', edemaMild: '脚踝轻微按压有坑', edemaSevere: '明显水肿',
+    attrTitle: '💬 AI 因果归因（说人话）',
+    attr1: '今晚餐后血糖比平时高了 2.3 — 主要因为晚餐喝了勾芡浓汤且饭后没有散步。明天注意沥干汤汁即可，不用过度焦虑。',
+    docBoard: '👨‍👩‍👧 医生/家属端风险评估看板', docTir: '达标率 (14天)', docRisk: '核心风险指标', docEvents: '异常事件 (7天)', docSLA: 'SLA 预警状态',
     searching: 'AI 分析中…', yellow: '黄灯 · 微调后吃', carbs: '估算总碳水', kidney: '护肾提示：含隐形高钠咖喱汁，请沥干酱汁勿喝汤',
     order: '黄金进食顺序 (点击打勾)', walkBtn: '⏱️ 吃完啦，开启餐后 15 分钟微运动倒计时',
     walkOn: '餐后削峰微运动进行中', walkHint: '室内原地慢走 / 散步消化碳水',
@@ -50,6 +59,15 @@ const I18N = {
     waterTitle: 'Water intake cup', waterGoal: 'Doctor limit: 1500ml',
     glucose: 'Latest glucose (fasting)', bp: 'Morning BP', recGlucose: '+ Log glucose', recBP: '+ Log BP',
     camTitle: 'AI meal / lab report scan', camHint: 'Demo: tap to simulate capture & analysis', simShoot: '📸 Simulate Nasi Campur scan',
+    camModeFood: '🍱 Meal plate', camModeLab: '📄 Lab report', camSwipeHint: 'Swipe to switch modes',
+    ocrTitle: 'Lab report OCR auto-extract', ocrSaved: '✅ Saved to lab archive wall', ocrLipid: 'Lipid panel (4)', ocrRenal: 'Renal panel (3)',
+    voiceHint: '🎤 Hold to speak, release to finish (demo)', voiceListening: '🎤 Listening… (demo: release to recognize)',
+    voiceResult: 'Speech result', voiceParsed: '“Fasting glucose 6.5, BP 130/85 this morning”', voiceApplied: '✅ Auto-filled glucose 6.5 and BP 130/85',
+    weightTitle: 'Weight & edema self-check', weightAlert: '⚠️ Weight up > 2kg in 3 days — fluid retention risk. Please confirm with your care team', weightOk: '✅ Logged, for care-team review',
+    edemaNone: 'No edema', edemaMild: 'Slight pitting at ankle', edemaSevere: 'Obvious edema',
+    attrTitle: '💬 AI causal attribution (plain language)',
+    attr1: 'Tonight’s after-meal glucose is 2.3 above your usual — mainly the thickened soup at dinner and no walk after. Just drain the sauce tomorrow; no need to worry.',
+    docBoard: '👨‍👩‍👧 Doctor/Family risk dashboard', docTir: 'On-target rate (14d)', docRisk: 'Key risk metrics', docEvents: 'Events (7d)', docSLA: 'SLA status',
     searching: 'AI analysing…', yellow: '▲ Caution · adjust before eating', carbs: 'Est. carbs', kidney: 'Kidney note: hidden sodium in curry — drain the sauce, no soup',
     order: 'Golden eating order (tap to check)', walkBtn: '⏱️ Done! Start 15-min post-meal walk',
     walkOn: 'Post-meal walk in progress', walkHint: 'March in place / easy stroll',
@@ -159,6 +177,26 @@ function renderHome(){
     <div class="mt-2 text-sm font-bold text-sky-800 tabular-nums" id="water-val">${state.waterMl} ml (${waterPct}%)</div>
   </div>`:''}
 
+  ${state.ckd?`
+  <div class="bg-white p-4 rounded-2xl border border-slate-200">
+    <div class="text-base font-bold text-slate-900 mb-2">⚖️ ${t('weightTitle')}</div>
+    <div class="flex items-center gap-2 mb-3">
+      <input id="w-val" type="number" step="0.1" inputmode="decimal" placeholder="62.0" class="w-28 px-3 py-3 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none" onchange="saveWeight(this.value)"/>
+      <span class="text-sm text-slate-500 font-bold">kg</span>
+      <span class="text-xs text-slate-400">3 日前 60.1 kg</span>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+      ${[[0,t('edemaNone'),state.edema===0],[1,t('edemaMild'),state.edema===1],[2,t('edemaSevere'),state.edema===2]].map(([v,n,on])=>`
+      <button onclick="saveEdema(${v})" class="py-3 min-h-[48px] rounded-xl border-2 ${on?'border-teal-700 bg-teal-50 text-teal-800':'border-slate-200 bg-slate-50 text-slate-500'}">${n}</button>`).join('')}
+    </div>
+    <div id="weight-note" class="mt-2 text-xs font-bold ${state.weight3d>2?'text-amber-700':'text-emerald-700'}">${state.weight3d>2?t('weightAlert'):''}</div>
+  </div>`:''}
+
+  <div class="bg-white p-4 rounded-2xl border-2 border-teal-200">
+    <div class="text-sm font-bold text-teal-800 mb-1">${t('attrTitle')}</div>
+    <p class="text-sm text-slate-700 leading-relaxed">${t('attr1')}</p>
+  </div>
+
   <div class="grid grid-cols-2 gap-3">
     <div class="bg-white p-4 rounded-2xl border border-slate-200">
       <div class="text-xs text-slate-500 font-medium">🩸 ${t('glucose')}</div>
@@ -181,6 +219,12 @@ function takeAllMeds(){
 function addWater(ml){
   state.waterMl=Math.min(1500,state.waterMl+ml); renderHome();
 }
+function saveWeight(v){
+  const w=parseFloat(v);
+  if(!w){ renderHome(); return; }
+  state.weight3d=Math.round((w-60.1)*10)/10; renderHome();
+}
+function saveEdema(v){ state.edema=v; renderHome(); }
 
 /* ===================== tab 2: eat ===================== */
 const SAFE_MEALS=[['Nasi Campur (少饭去皮)','amber'],['蒸鱼套餐 · Steamed fish set','green'],['清汤面 (少油)','green']];
@@ -238,8 +282,51 @@ function renderLabs(){
       <div class="text-xs text-slate-600 mt-1">${ctx}</div>
       <div class="text-xs text-slate-500 mt-0.5">${act}</div>
     </div>`).join('')}
-  </div>`;
+  </div>
+  <div class="bg-white p-4 rounded-2xl border-2 border-teal-200">
+    <div class="text-sm font-bold text-teal-800 mb-1">${t('attrTitle')}</div>
+    <p class="text-sm text-slate-700 leading-relaxed">${t('attr1')}</p>
+  </div>
+  ${doctorDashboard()}`;
   switchMetric(0);
+}
+function doctorDashboard(){
+  return `
+  <div class="bg-white p-4 rounded-2xl border border-slate-200">
+    <div class="text-base font-bold text-slate-900 mb-3">${t('docBoard')}</div>
+    <div class="overflow-x-auto -mx-1 px-1">
+      <table class="w-full text-xs">
+        <thead><tr class="text-left text-slate-500 border-b border-slate-200">
+          <th class="py-2 pr-2 font-bold">患者</th><th class="py-2 pr-2 font-bold">${t('docTir')}</th>
+          <th class="py-2 pr-2 font-bold">${t('docRisk')}</th><th class="py-2 pr-2 font-bold">${t('docEvents')}</th>
+          <th class="py-2 font-bold">${t('docSLA')}</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr>
+            <td class="py-2.5 pr-2"><div class="font-bold text-slate-800">陈先生 · 58</div><div class="text-[10px] text-slate-400">T2DM+CKD2+HTN</div></td>
+            <td class="py-2.5 pr-2 tabular-nums font-bold">82%</td>
+            <td class="py-2.5 pr-2"><span class="text-amber-700 font-bold">▲</span> HbA1c 6.8 · uACR 4.2 · LDL 2.1</td>
+            <td class="py-2.5 pr-2 tabular-nums">低血糖 1 · 生病日 1 · 漏药 0</td>
+            <td class="py-2.5">${light('amber')}</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-2"><div class="font-bold text-slate-800">Siti Aminah · 46</div><div class="text-[10px] text-slate-400">T2DM+HTN</div></td>
+            <td class="py-2.5 pr-2 tabular-nums font-bold">71%</td>
+            <td class="py-2.5 pr-2"><span class="text-amber-700 font-bold">▲</span> 达格列净余 3 天</td>
+            <td class="py-2.5 pr-2 tabular-nums">低血糖 0 · 生病日 0 · 漏药 2</td>
+            <td class="py-2.5">${light('amber')}</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-2"><div class="font-bold text-slate-800">Lim Ah Kow · 63</div><div class="text-[10px] text-slate-400">T2DM+CKD3a</div></td>
+            <td class="py-2.5 pr-2 tabular-nums font-bold">88%</td>
+            <td class="py-2.5 pr-2"><span class="text-emerald-700 font-bold">●</span> eGFR 52 · uACR 8.9</td>
+            <td class="py-2.5 pr-2 tabular-nums">低血糖 0 · 生病日 0 · 漏药 0</td>
+            <td class="py-2.5">${light('green')}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-[10px] text-slate-400 mt-2">演示数据 · 真实使用需机构授权与 Consent 校验 (FHIR R4)</p>
+  </div>`;
 }
 function switchMetric(i){
   document.querySelectorAll('[data-metric]').forEach((b,j)=>{
@@ -283,23 +370,68 @@ function renderFamily(){
 function openSheet(id){ document.getElementById(id).classList.remove('hidden'); }
 function closeSheet(id){ document.getElementById(id).classList.add('hidden'); }
 
-/* ---- camera / AI meal (simulated) ---- */
+/* ---- camera / AI meal + lab OCR (simulated) ---- */
+let camMode = 'food';
+function swipeCam(dir){
+  camMode = dir==='left' ? 'lab' : 'food';
+  const f=document.getElementById('cam-tab-food'), l=document.getElementById('cam-tab-lab');
+  if(f&&l){ f.className = camMode==='food' ? 'px-4 py-2.5 min-h-[44px] bg-teal-600 text-white text-sm font-bold rounded-xl' : 'px-4 py-2.5 min-h-[44px] bg-slate-800 text-slate-300 text-sm font-bold rounded-xl';
+            l.className = camMode==='lab'  ? 'px-4 py-2.5 min-h-[44px] bg-teal-600 text-white text-sm font-bold rounded-xl' : 'px-4 py-2.5 min-h-[44px] bg-slate-800 text-slate-300 text-sm font-bold rounded-xl'; }
+  const shoot=document.getElementById('btn-shoot'); if(shoot) shoot.innerText = camMode==='lab' ? '📄 ' + t('simShoot').replace('📸 ','').replace('杂菜饭','化验单') : t('simShoot');
+}
 function openCamera(){
   const ov=document.getElementById('overlays');
   ov.innerHTML=`
-  <div class="absolute inset-0 bg-slate-900/95 z-40 flex flex-col items-center justify-center px-6">
+  <div id="cam-view" class="absolute inset-0 bg-slate-900/95 z-40 flex flex-col items-center justify-center px-6"
+       ontouchstart="camTouchStart(event)" ontouchend="camTouchEnd(event)" onmousedown="camTouchStart(event)" onmouseup="camTouchEnd(event)">
     <div class="text-white text-lg font-bold mb-2">${t('camTitle')}</div>
-    <div class="text-slate-300 text-sm mb-6">${t('camHint')}</div>
-    <div class="w-56 h-56 rounded-3xl border-4 border-dashed border-teal-400 flex items-center justify-center text-7xl mb-6">🍛</div>
-    <button onclick="simulateScan(this)" class="px-6 py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-700 text-white text-lg font-bold rounded-2xl">${t('simShoot')}</button>
+    <div class="text-slate-300 text-sm mb-1">${t('camSwipeHint')}</div>
+    <div class="flex gap-2 mb-4">
+      <button id="cam-tab-food" onclick="swipeCam('right')" class="px-4 py-2.5 min-h-[44px] bg-teal-600 text-white text-sm font-bold rounded-xl">${t('camModeFood')}</button>
+      <button id="cam-tab-lab" onclick="swipeCam('left')" class="px-4 py-2.5 min-h-[44px] bg-slate-800 text-slate-300 text-sm font-bold rounded-xl">${t('camModeLab')}</button>
+    </div>
+    <div class="w-56 h-56 rounded-3xl border-4 border-dashed border-teal-400 flex items-center justify-center text-7xl mb-6" id="cam-frame">🍛</div>
+    <button id="btn-shoot" onclick="simulateScan(this)" class="px-6 py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-700 text-white text-lg font-bold rounded-2xl">${t('simShoot')}</button>
     <button onclick="closeOverlay()" class="mt-4 text-slate-400 text-sm underline">${t('sosExit')}</button>
   </div>`;
 }
+let camSwipeX=null;
+function camTouchStart(e){ camSwipeX = (e.touches?e.touches[0].clientX:e.clientX); }
+function camTouchEnd(e){
+  if(camSwipeX===null) return;
+  const x=(e.changedTouches?e.changedTouches[0].clientX:e.clientX);
+  if(camSwipeX-x>40) swipeCam('left'); else if(x-camSwipeX>40) swipeCam('right');
+  camSwipeX=null;
+}
 function closeOverlay(){ document.getElementById('overlays').innerHTML=''; }
 function simulateScan(btn){
-  btn.disabled=true; btn.innerText=t('searching');
+  btn.disabled=true;
+  const isLab = camMode==='lab';
+  if(document.getElementById('cam-frame')) document.getElementById('cam-frame').textContent = isLab?'📋':'🍛';
+  btn.innerText=t('searching');
   setTimeout(()=>{
     const ov=document.getElementById('overlays');
+    if(isLab){
+      const rows=[['LDL-C','2.1','green','●'],['甘油三酯 TG','1.4','green','●'],['HDL-C','1.0','amber','▲'],['总胆固醇 TC','4.3','green','●'],
+                  ['血肌酐 Creatinine','102','amber','▲'],['eGFR','68','amber','▲'],['uACR','4.2','amber','▲']];
+      ov.innerHTML=`
+      <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
+        <div class="bg-[#F4F6F9] rounded-t-3xl p-5 max-h-[90%] overflow-y-auto no-scrollbar space-y-3">
+          <div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-900">📄 ${t('ocrTitle')}</span>
+            <button onclick="closeOverlay()" class="text-slate-400 text-2xl px-2">✕</button></div>
+          <div class="grid grid-cols-2 gap-2">
+            ${rows.map(([n,v,k,s])=>`<div class="p-3 rounded-xl border border-slate-200 bg-white">
+              <div class="text-xs text-slate-500 font-bold">${n}</div>
+              <div class="text-xl font-extrabold tabular-nums" style="color:${T[k].fg}">${v}</div>
+              <div class="text-xs font-bold" style="color:${T[k].fg}">${s} ${state.lang==='en'?T[k].en:T[k].zh}</div></div>`).join('')}
+          </div>
+          <div class="p-3 bg-purple-100 text-purple-900 text-sm font-bold rounded-lg">🛡️ ${t('kthree')}: eGFR/uACR 升高 — 已自动切换 控糖 + 低盐优质低蛋白护肾模式</div>
+          <div class="text-xs text-slate-500">${t('ocrSaved')} · 2026-11-10 综合复查报告 (Sunway Medical)</div>
+          <button onclick="closeOverlay();switchTab('labs')" class="w-full py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-800 text-white text-base font-bold rounded-xl">📊 ${t('nav').labs}</button>
+        </div>
+      </div>`;
+      return;
+    }
     ov.innerHTML=`
     <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
       <div class="bg-[#F4F6F9] rounded-t-3xl p-5 max-h-[88%] overflow-y-auto no-scrollbar space-y-3">
@@ -320,6 +452,55 @@ function simulateScan(btn){
       </div>
     </div>`;
   }, 900);
+}
+
+/* ---- voice long-press entry (simulated) ---- */
+let voicePressTimer=null, voicePressed=false;
+function openVoiceSheet(){
+  const ov=document.getElementById('overlays');
+  ov.innerHTML=`
+  <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col items-center justify-center px-6">
+    <div id="voice-box" class="w-40 h-40 rounded-full bg-[#0F766E] flex items-center justify-center text-6xl text-white select-none cursor-pointer"
+         ontouchstart="voiceStart(event)" ontouchend="voiceEnd(event)" onmousedown="voiceStart(event)" onmouseup="voiceEnd(event)">${t('voiceHint').split(' ')[0]}</div>
+    <div id="voice-status" class="text-white text-base font-bold mt-6">${t('voiceHint')}</div>
+    <div id="voice-result" class="hidden mt-4 bg-white rounded-2xl p-4 w-full max-w-[320px]">
+      <div class="text-xs font-bold text-slate-500 uppercase mb-1">${t('voiceResult')}</div>
+      <div class="text-base font-bold text-slate-900">${t('voiceParsed')}</div>
+      <div class="text-sm text-emerald-700 font-bold mt-2">${t('voiceApplied')}</div>
+      <button onclick="closeOverlay();renderHome()" class="mt-3 w-full py-3.5 min-h-[48px] bg-[#0F766E] text-white font-bold rounded-xl">${t('save')}</button>
+    </div>
+    <button onclick="closeOverlay()" class="mt-4 text-slate-400 text-sm underline">${t('sosExit')}</button>
+  </div>`;
+}
+function voiceStart(e){ e.preventDefault&&e.preventDefault();
+  voicePressed=false;
+  voicePressTimer=setTimeout(()=>{
+    voicePressed=true;
+    const b=document.getElementById('voice-box'); if(b) b.classList.add('animate-pulse','scale-110');
+    const s=document.getElementById('voice-status'); if(s) s.innerText=t('voiceListening');
+  },400);
+}
+function voiceEnd(){
+  clearTimeout(voicePressTimer);
+  if(!voicePressed) return;
+  const b=document.getElementById('voice-box'); if(b) b.classList.remove('animate-pulse','scale-110');
+  const s=document.getElementById('voice-status'); if(s) s.innerText='';
+  setTimeout(()=>{ const r=document.getElementById('voice-result'); if(r) r.classList.remove('hidden');
+    state.glucose={value:6.5,slot:'空腹'}; state.bp={sys:130,dia:85,hr:76}; },400);
+}
+
+/* ---- central button: click = camera, long-press ≥600ms = voice entry ---- */
+let camLongPressTimer=null, camLongPressed=false;
+function voiceLongPressStart(e){
+  camLongPressed=false;
+  camLongPressTimer=setTimeout(()=>{
+    camLongPressed=true;
+    if(typeof e!=='undefined' && e.preventDefault) e.preventDefault();
+    openVoiceSheet();
+  },600);
+}
+function voiceLongPressEnd(){
+  clearTimeout(camLongPressTimer);
 }
 function startWalk(){
   switchTab('home');
