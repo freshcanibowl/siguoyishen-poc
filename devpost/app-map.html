@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-MY">
+<head><meta charset="UTF-8"/><title>App Map — 四高一肾 POC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>details summary{cursor:pointer}</style>
+</head>
+<body class="bg-slate-100 min-h-screen p-6">
+<div class="max-w-3xl mx-auto bg-white rounded-2xl p-6 shadow">
+<h1 class="text-2xl font-extrabold text-slate-900">🗺️ App Map — “四高一肾”智能护航 POC</h1>
+<p class="text-sm text-slate-500 mt-1">单文件原型：<code>index.html</code> + <code>app.js</code>。双击 index.html 即可在浏览器打开演示。</p>
+
+<svg viewBox="0 0 720 240" class="w-full my-4">
+  <rect x="10" y="90" width="120" height="50" rx="10" fill="#0F766E"/><text x="70" y="120" text-anchor="middle" fill="#fff" font-size="13">Login</text>
+  <rect x="170" y="90" width="120" height="50" rx="10" fill="#047857"/><text x="230" y="115" text-anchor="middle" fill="#fff" font-size="13">今日护航</text><text x="230" y="130" text-anchor="middle" fill="#d1fae5" font-size="10">Home</text>
+  <rect x="310" y="10" width="120" height="50" rx="10" fill="#B45309"/><text x="370" y="120" text-anchor="middle" fill="#fff" font-size="13"></text>
+  <rect x="310" y="90" width="120" height="50" rx="10" fill="#B45309"/><text x="370" y="115" text-anchor="middle" fill="#fff" font-size="13">饮食营养</text><text x="370" y="130" text-anchor="middle" fill="#fef3c7" font-size="10">Nutrition</text>
+  <rect x="450" y="90" width="120" height="50" rx="10" fill="#1E3A8A"/><text x="510" y="115" text-anchor="middle" fill="#fff" font-size="13">指标化验</text><text x="510" y="130" text-anchor="middle" fill="#dbeafe" font-size="10">Metrics</text>
+  <rect x="590" y="90" width="120" height="50" rx="10" fill="#6D28D9"/><text x="650" y="115" text-anchor="middle" fill="#fff" font-size="13">我的家人</text><text x="650" y="130" text-anchor="middle" fill="#ede9fe" font-size="10">Family</text>
+  <circle cx="310" cy="180" r="26" fill="#047857"/><text x="310" y="186" text-anchor="middle" fill="#fff" font-size="16">📸</text>
+  <text x="310" y="225" text-anchor="middle" fill="#334155" font-size="11">中央悬浮相机：AI 餐盘分析 / 扫化验单</text>
+  <line x1="130" y1="115" x2="170" y2="115" stroke="#64748b" stroke-width="2"/>
+  <line x1="290" y1="115" x2="310" y2="115" stroke="#64748b" stroke-width="2"/>
+  <line x1="430" y1="115" x2="450" y2="115" stroke="#64748b" stroke-width="2"/>
+  <line x1="570" y1="115" x2="590" y2="115" stroke="#64748b" stroke-width="2"/>
+  <line x1="230" y1="140" x2="300" y2="165" stroke="#64748b" stroke-width="2" stroke-dasharray="4"/>
+</svg>
+
+<details class="mb-3"><summary class="font-bold text-teal-800">核心循环 (3 步触达)</summary>
+<p class="text-sm text-slate-700 mt-2 pl-4">Login → 今日护航：💊 一键全服 / 💧 +250ml / 卡片点开极速录入 (≤2 必填) / 中央 📸 → AI 餐盘 → 进食顺序打卡 → ⏱️ 15 分钟微运动倒计时。</p></details>
+
+<details class="mb-3"><summary class="font-bold text-red-800">SOS 覆盖层 (最高优先级)</summary>
+<p class="text-sm text-slate-700 mt-2 pl-4">右上角 🚨 → 分支 A 低血糖 15-15：吃糖 → 15:00 倒计时 → 复测 → 仍低进入下一轮 → 2 轮未回升升级为危机提示。分支 B 生病日：用药安全提醒 (提示联系医护，不自动停药) + 喝水打卡 + 危机上报。</p></details>
+
+<details class="mb-3"><summary class="font-bold text-blue-900">指标化验 & 医生报告</summary>
+<p class="text-sm text-slate-700 mt-2 pl-4">四维切换 (血糖/血压/血脂/肾功能)，历史流水带关联归因列，👨‍⚕️ 门诊 3 分钟报告：二维码 + 达标率 + 时段波动 + 危机依从性 + 3 个问诊问题。</p></details>
+
+<details class="mb-3"><summary class="font-bold text-purple-900">无障碍设计</summary>
+<p class="text-sm text-slate-700 mt-2 pl-4">红绿灯 = 颜色 + 形状符号 (●▲◆) + 文字；正文 ≥16px、核心数字 36px；按钮热区 ≥48px；华/EN 一键切换。</p></details>
+
+<details class="mb-3"><summary class="font-bold text-slate-700">安全边界 (L0–L4)</summary>
+<p class="text-sm text-slate-700 mt-2 pl-4">所有 AI 结果为演示模拟数据；AI 只提醒/记录/建议联系医护，不做诊断、不给停药指令 — 与《临床规则与话术映射表》一致。</p></details>
+
+<p class="text-xs text-slate-400 mt-4">代码导航：app.js — I18N 字典 (顶部) → state (状态) → renderHome/renderEat/renderLabs/renderFamily (四个 Tab) → openCamera/simulateScan (AI 餐盘) → buildSheets (录入/报告) → openSOS/renderSOS/startHypoTimer (急救状态机)。</p>
+</div>
+</body></html>
