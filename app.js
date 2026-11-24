@@ -8,12 +8,12 @@ const state = {
   sos: {mode: 'pick', round: 0, timer: null}, walkTimer: null,
 };
 const T = { // traffic light tokens (colorblind-safe: color + shape + label)
-  green: {fg:'#047857', bg:'#ECFDF5', dot:'●', zh:'达标', en:'OK'},
-  amber: {fg:'#B45309', bg:'#FFFBEB', dot:'▲', zh:'注意', en:'Caution'},
-  red:   {fg:'#B91C1C', bg:'#FEF2F2', dot:'◆', zh:'超标', en:'Crisis'},
+  green: {fg:'#047857', bg:'#ECFDF5', dot:'●', zh:'达标', en:'OK', ms:'Selamat'},
+  amber: {fg:'#B45309', bg:'#FFFBEB', dot:'▲', zh:'注意', en:'Caution', ms:'Berhati-hati'},
+  red:   {fg:'#B91C1C', bg:'#FEF2F2', dot:'◆', zh:'超标', en:'Crisis', ms:'Bahaya'},
 };
 
-function light(kind){ const tObj=T[kind]; const label = state.lang==='en'?tObj.en:tObj.zh;
+function light(kind){ const tObj=T[kind]; const label = tObj[state.lang] || tObj.zh;
   return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style="color:${tObj.fg};background:${tObj.bg}">${tObj.dot} ${label}</span>`; }
 
 /* ===================== i18n ===================== */
@@ -91,7 +91,43 @@ const I18N = {
     famBind: 'Family invite code', famShields: 'ABCDE annual complication shields', famRestock: 'Smart medbox & supplies', restockBtn: '🏥 Contact partner pharmacy',
   }
 };
-const t = (k) => I18N[state.lang][k];
+I18N.ms = { // Bahasa Melayu (ms-MY)
+  greet: 'Selamat pagi, Encik Tan', clinic: 'Bersekutu: Klinik Sunway', sos: 'SOS / Sakit',
+  nav: {home:'Penjagaan', eat:'Pemakanan', labs:'Ujian', family:'Keluarga'},
+  ringTitle: 'Gelang Kawalan Mingguan 80/20', ringSub: '18/22 kali mencapai sasaran', familyFeed: '👧 Anak Jiamin lihat tekanan darah anda 10 min lalu',
+  liked: '❤️ Disukai', aiLunch: 'Mahu makan tengah hari? Nasi campur: sayur & tauhu dahulu, sisihkan 1/3 nasi!',
+  medTitle: 'Peti ubat hari ini (2 ubat)', takeAll: 'Ambil Semua', taken: '✅ Semua diambil',
+  waterTitle: 'Cawan air hari ini', waterGoal: 'Had doktor: 1500ml',
+  glucose: 'Gula darah (puasa)', bp: 'Tekanan darah pagi', recGlucose: '+ Rekod gula', recBP: '+ Rekod BP',
+  camTitle: 'Imbas makanan / laporan', camHint: 'Demo: tekan untuk simulasi imbasan', simShoot: '📸 Simulasi imbas nasi campur',
+  camModeFood: '🍱 Pinggan', camModeLab: '📄 Laporan', camSwipeHint: 'Leret untuk tukar mod',
+  camModeDevice: '📟 Imbas alat', camModePill: '💊 Imbas ubat',
+  ocrDeviceTitle: 'Bacaan skrin alat (sila sahkan)', ocrConfirm: '✅ Sahkan & simpan', ocrDeviceHint: 'Skrin alat BP / gula telah dibaca — sila semak nilai',
+  ocrPillTitle: 'OCR peti ubat · jadual dijana', ocrPillHint: 'Peringkat ubat berikut telah dibuat (boleh ubah dalam peti ubat)', ocrPillSaved: '✅ Jadual aktif — peringkat akan dihantar tepat masa',
+  archiveTitle: '📄 Arkib laporan makmal', archiveView: 'Lihat',
+  searching: 'AI menganalisis…', yellow: '▲ Berhati-hati · laraskan dahulu', carbs: 'Karbohidrat anggaran', kidney: 'Nota buah pinggang: natrium tersembunyi dalam kuah — toskan sos, jangan minum sup',
+  order: 'Turutan makan terbaik (ketuk untuk tanda)', walkBtn: '⏱️ Selesai! Mula jalan 15 minit selepas makan',
+  walkOn: 'Jalan selepas makan sedang berjalan', walkHint: 'Berjalan di tempat / senang santai',
+  save: 'Simpan & kongsi dengan keluarga', gsTitle: 'Rekod gula pantas', slot: 'Slot masa', chips: ['Makan luar','Makan lebih','Lupa ubat','Baru senam','Demam','Pening'],
+  bpTitle: 'Rekod BP pantas', sys: 'Sistolik', dia: 'Diastolik', hr: 'Nadi (bpm)',
+  sosTitle: 'Pusat Kecemasan & Hari Sakit', sosExit: '✕ Keluar', hypoBtn: '🍬 Gula darah rendah (<3.9, gemar/peluh)', sickBtn: '🤒 Saya sakit hari ini (demam/muntah/cirit)',
+  hypoStep: 'Makan 15g karbo pantas sekarang, kemudian mula pemasa ujian semula:', hypoConfirm: '✅ Sudah makan gula — mula pemasa 15 minit',
+  retest: 'Masa tamat: uji gula semula. Masih < 3.9?', stillLow: 'Masih rendah (pusingan seterusnya)', recovered: 'Pulih ≥ 3.9 (selesai)',
+  crisis: '🚨 2 pusingan tanpa pulih: HUBUNGI KHIDMAT KECEMASAN ATAU DOKTOR SEKARANG!',
+  guardTitle: '⚠️ Notis keselamatan ubat — sahkan dengan pasukan rawatan dahulu', guard: 'Jika sakit dengan muntah/cirit-birit, perencat SGLT2 (dapagliflozin), metformin atau ACEI/ARB mungkin perlu disesuaikan sementara. Ini notis keselamatan, bukan arahan berhenti — sila hubungi doktor anda.',
+  reportBtn: '👨‍⚕️ Jana laporan klinik 3 minit', r1: 'Pencapaian sasaran (90h)', r2: 'Lonjakan slot masa', r3: 'Peristiwa & kepatuhan', askDoc: '3 soalan untuk doktor anda',
+  foodSearch: 'Cari makanan tempatan (Nasi Lemak / Nasi campur / Teh C…)', safeMeals: '⭐ Senarai makanan selamat “mata terpejam”', kthree: 'Panel tiga ginjal (hari ini)', sodium:'Natrium', potassium:'Kalium', protein:'Protein baik',
+  famBind: 'Kod jemputan keluarga', famShields: 'Perisai komplikasi tahunan ABCDE', famRestock: 'Peti ubat & stok bahan', restockBtn: '🏥 Hubungi farmasi rakan kongsi',
+  weightTitle: 'Pemeriksaan berat & bengkak', weightAlert: '⚠️ Berat naik > 2kg dalam 3 hari — risiko tahanan cecair. Sila sahkan dengan pasukan rawatan', weightOk: '✅ Direkodkan, untuk semakan pasukan rawatan',
+  edemaNone: 'Tiada bengkak', edemaMild: 'Bengkak sedikit di buku lali', edemaSevere: 'Bengkak jelas',
+  attrTitle: '💬 Atribusi punca AI (bahasa mudah)',
+  attr1: 'Gula darah selepas makan malam 2.3 lebih tinggi daripada biasa — sebabnya sup berkentak dan tiada jalan selepas makan. Esok toskan sos sahaja; tidak perlu bimbang.',
+  docBoard: '👨‍👩‍👧 Papan risiko doktor/keluarga', docTir: 'Kadar sasaran (14h)', docRisk: 'Metrik risiko utama', docEvents: 'Peristiwa (7h)', docSLA: 'Status SLA',
+  ocrLipid: 'Panel lipid (4)', ocrRenal: 'Panel ginjal (3)', ocrSaved: '✅ Disimpan ke arkib laporan',
+};
+const LANGS = ['zh','en','ms'];
+const LANG_LABEL = {zh:'华', en:'EN', ms:'BM'};
+const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.zh[k];
 
 /* ===================== router ===================== */
 function doLogin(role){
@@ -109,8 +145,8 @@ function switchTab(tab){
   if(tab==='home') renderHome();
 }
 function toggleLang(){
-  state.lang = state.lang==='zh' ? 'en' : 'zh';
-  document.getElementById('lang-label').innerText = state.lang==='zh'?'华':'EN';
+  state.lang = LANGS[(LANGS.indexOf(state.lang)+1) % LANGS.length];
+  document.getElementById('lang-label').innerText = LANG_LABEL[state.lang];
   document.getElementById('txt-greeting').innerText = t('greet');
   document.getElementById('txt-clinic').innerText = t('clinic');
   document.getElementById('btn-sos-text').innerText = t('sos');
