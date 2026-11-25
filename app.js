@@ -7,6 +7,76 @@ const state = {
   glucose: {value: 6.4, slot: '空腹'}, bp: {sys: 126, dia: 78, hr: 72},
   sos: {mode: 'pick', round: 0, timer: null}, walkTimer: null,
 };
+
+/* ===================== offline persistence + sync outbox =====================
+   Simulates the WBS week-1 deliverables: local SQLite-equivalent state store
+   and a sync_outbox queue that flushes when connectivity returns. */
+const STORE_KEY = 'sgk-poc-v1';
+const OUTBOX_KEY = 'sgk-outbox-v1';
+let offlineMode = false;
+
+function saveLocal(){
+  try{
+    const snap = {
+      lang: state.lang, ckd: state.ckd, medsTaken: state.medsTaken, waterMl: state.waterMl,
+      edema: state.edema, weight3d: state.weight3d,
+      glucose: state.glucose, bp: state.bp, savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(snap));
+  }catch(e){ /* private mode / no localStorage: demo continues in-memory */ }
+}
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return false;
+    const snap = JSON.parse(raw);
+    ['lang','ckd','medsTaken','waterMl','edema','weight3d','glucose','bp'].forEach(k=>{
+      if(snap[k] !== undefined) state[k] = snap[k];
+    });
+    return true;
+  }catch(e){ return false; }
+}
+function enqueueSync(eventType, payload){
+  try{
+    const box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+    box.push({id: 'evt-' + Date.now() + '-' + Math.random().toString(36).slice(2,6),
+              type: eventType, payload, queuedAt: new Date().toISOString(), synced: false});
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(box));
+    updateSyncBadge();
+  }catch(e){}
+}
+function outboxCount(){ try{ return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]').filter(e=>!e.synced).length; }catch(e){ return 0; } }
+function flushOutbox(){
+  try{
+    const box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+    box.forEach(e=>e.synced = true);
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(box));
+  }catch(e){}
+  updateSyncBadge();
+}
+function updateSyncBadge(){
+  const el = document.getElementById('sync-badge'); if(!el) return;
+  const n = outboxCount();
+  if(offlineMode){ el.textContent = '📴 离线 · ' + n + ' 条待同步'; el.className = 'text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded'; }
+  else if(n>0){ el.textContent = '✅ 已同步 ' + n + ' 条'; el.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded'; }
+  else { el.textContent = ''; }
+}
+function toggleOffline(){
+  offlineMode = !offlineMode;
+  if(!offlineMode) flushOutbox();
+  updateSyncBadge();
+  renderHome();
+  alert(offlineMode
+    ? '📴 已切换为离线模式：所有录入写入本地同步队列 (sync_outbox)，恢复联网后自动上传 — 演示急救倒计时在离线下照常运行。'
+    : '📶 已恢复联网：同步队列已自动上传。');
+}
+
+/* record events into the outbox alongside state changes */
+function recordEvent(type, payload){
+  if(offlineMode) enqueueSync(type, payload);
+  else { enqueueSync(type, payload); flushOutbox(); } // online: queue + immediate flush demo
+  saveLocal();
+}
 const T = { // traffic light tokens (colorblind-safe: color + shape + label)
   green: {fg:'#047857', bg:'#ECFDF5', dot:'●', zh:'达标', en:'OK', ms:'Selamat'},
   amber: {fg:'#B45309', bg:'#FFFBEB', dot:'▲', zh:'注意', en:'Caution', ms:'Berhati-hati'},
@@ -258,17 +328,20 @@ function renderHome(){
 }
 function takeAllMeds(){
   state.medsTaken=true; renderHome();
+  recordEvent('med_taken', {slot: timeSlot(), at: new Date().toISOString()});
   if(navigator.vibrate) navigator.vibrate(60);
 }
 function addWater(ml){
   state.waterMl=Math.min(1500,state.waterMl+ml); renderHome();
+  recordEvent('water_intake', {ml});
 }
 function saveWeight(v){
   const w=parseFloat(v);
   if(!w){ renderHome(); return; }
   state.weight3d=Math.round((w-60.1)*10)/10; renderHome();
+  recordEvent('weight', {kg: w, delta3d: state.weight3d});
 }
-function saveEdema(v){ state.edema=v; renderHome(); }
+function saveEdema(v){ state.edema=v; renderHome(); recordEvent('edema_selfcheck', {level: v}); }
 
 /* ===================== tab 2: eat ===================== */
 const SAFE_MEALS=[['Nasi Campur (少饭去皮)','amber'],['蒸鱼套餐 · Steamed fish set','green'],['清汤面 (少油)','green']];
@@ -652,6 +725,7 @@ function labArchiveWall(){
 }
 function confirmDeviceOCR(){
   state.bp={sys:132,dia:84,hr:74}; state.glucose={value:6.7,slot:'空腹'};
+  recordEvent('device_ocr', {bp: state.bp, glucose: state.glucose});
   closeOverlay(); renderHome();
 }
 function confirmPillOCR(){
@@ -719,6 +793,7 @@ function saveGlucose(){
   const v=parseFloat(document.getElementById('g-val').value);
   if(!v) return;
   state.glucose={value:v,slot:'manual'};
+  recordEvent('glucose', state.glucose);
   closeSheet('sheet-glucose'); renderHome();
 }
 
@@ -726,6 +801,7 @@ function saveBP(){
   const s=parseInt(document.getElementById('b-sys').value), d=parseInt(document.getElementById('b-dia').value), h=parseInt(document.getElementById('b-hr').value)||0;
   if(!s||!d) return;
   state.bp={sys:s,dia:d,hr:h};
+  recordEvent('bp', state.bp);
   closeSheet('sheet-bp'); renderHome();
 }
 
@@ -809,5 +885,6 @@ closeOverlay=function(){ if(state.sos.timer){clearInterval(state.sos.timer); sta
     const b=document.getElementById('walk-banner'); if(b) b.classList.add('hidden'); }
   _closeOverlay(); };
 
-/* boot sheets */
+/* boot: restore persisted daily state, flush stale outbox, build sheets */
+if(loadLocal()) flushOutbox();   // reconnect behavior: anything queued uploads on next open
 buildSheets();

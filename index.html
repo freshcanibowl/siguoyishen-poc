@@ -35,7 +35,9 @@
         <div class="text-sm text-slate-500 font-medium" id="txt-greeting">早安，陈先生</div>
         <div class="flex items-center gap-1.5 mt-0.5">
           <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded" id="txt-clinic">绑定 Sunway 合作诊所</span>
+          <span id="sync-badge"></span>
           <button onclick="toggleLang()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">🌐 <span id="lang-label">华</span></button>
+          <button onclick="toggleOffline()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300" aria-label="切换离线模式">📴</button>
         </div>
       </div>
       <button onclick="openSOS()" class="px-3 py-2.5 bg-red-700 hover:bg-red-800 active:scale-95 text-white text-sm font-extrabold rounded-full shadow-sm animate-pulse min-h-[48px]" id="btn-sos">🚨 <span id="btn-sos-text">生病/急救</span></button>
