@@ -10,6 +10,12 @@
   .tabular-nums{font-variant-numeric:tabular-nums;}
   .no-scrollbar::-webkit-scrollbar{display:none}
   .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+  @media print{ /* clinic report PDF export: hide app chrome, print report only */
+    body{background:#fff}
+    #view-app > div:first-child, #bottom-nav, #presenter-bar, #view-login, #overlays > *:not(#sheet-report){display:none !important}
+    #sheet-report{position:static !important; background:#fff !important; max-height:none !important}
+    #sheet-report > div{max-height:none !important; border-radius:0 !important; box-shadow:none !important}
+  }
 </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-2 md:p-6">
@@ -38,6 +44,7 @@
           <span id="sync-badge"></span>
           <button onclick="toggleLang()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">🌐 <span id="lang-label">华</span></button>
           <button onclick="toggleOffline()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300" aria-label="切换离线模式">📴</button>
+          <button onclick="togglePresenterBar()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300" aria-label="演示模式">🎬</button>
         </div>
       </div>
       <button onclick="openSOS()" class="px-3 py-2.5 bg-red-700 hover:bg-red-800 active:scale-95 text-white text-sm font-extrabold rounded-full shadow-sm animate-pulse min-h-[48px]" id="btn-sos">🚨 <span id="btn-sos-text">生病/急救</span></button>
@@ -52,7 +59,7 @@
     </div>
 
     <!-- bottom nav -->
-    <div class="bg-white border-t border-slate-200 px-4 pt-2 pb-4 shrink-0 relative">
+    <div id="bottom-nav" class="bg-white border-t border-slate-200 px-4 pt-2 pb-4 shrink-0 relative">
       <div class="flex items-end justify-between">
         <button onclick="switchTab('home')" data-nav="home" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">🏠</span><span class="text-xs font-bold" id="nav-home">今日护航</span></button>
         <button onclick="switchTab('eat')" data-nav="eat" class="flex flex-col items-center gap-0.5 w-16 py-1.5 text-slate-400"><span class="text-xl">🍱</span><span class="text-xs font-bold" id="nav-eat">饮食营养</span></button>
@@ -65,6 +72,7 @@
   </div>
 
   <!-- overlays (built by later slices) -->
+  <div id="presenter-bar" class="hidden bg-amber-50 border-t border-amber-200 px-3 py-2 flex items-center gap-1.5 flex-wrap shrink-0"></div>
   <div id="overlays"></div>
 </div>
 

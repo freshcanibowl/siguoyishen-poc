@@ -225,7 +225,29 @@ function toggleLang(){
 }
 
 /* ===================== tab 1: home ===================== */
-function timeSlot(){ const h=new Date().getHours(); if(h<11)return'fasting'; if(h<15)return'lunch'; if(h<21)return'dinner'; return'bedtime'; }
+/* presenter override: fixed demo time-slot (null = use real clock) */
+let presenterSlot = null;
+const SLOT_LABEL = {fasting:{zh:'早上 (空腹场景)',en:'Morning (fasting)',ms:'Pagi (puasa)'},
+                    lunch:{zh:'中午 (午餐场景)',en:'Lunchtime',ms:'Tengah hari'},
+                    dinner:{zh:'傍晚 (晚餐场景)',en:'Dinner',ms:'Makan malam'},
+                    bedtime:{zh:'夜间 (睡前场景)',en:'Bedtime',ms:'Waktu tidur'}};
+function timeSlot(){ return presenterSlot || (()=>{ const h=new Date().getHours(); if(h<11)return'fasting'; if(h<15)return'lunch'; if(h<21)return'dinner'; return'bedtime'; })(); }
+function setPresenterSlot(slot){
+  presenterSlot = slot;
+  renderHome();
+  const bar=document.getElementById('presenter-bar'); if(bar) renderPresenterBar();
+}
+function togglePresenterBar(){
+  const bar=document.getElementById('presenter-bar');
+  bar.classList.toggle('hidden');
+  if(!bar.classList.contains('hidden')) renderPresenterBar();
+}
+function renderPresenterBar(){
+  document.getElementById('presenter-bar').innerHTML = `
+    <span class="text-xs font-bold text-slate-500 mr-1">🎬 演示时段:</span>
+    ${Object.keys(SLOT_LABEL).map(s=>`<button onclick="setPresenterSlot('${s}')" class="px-2 py-1 rounded-lg text-xs font-bold ${presenterSlot===s?'bg-slate-900 text-white':'bg-slate-100 text-slate-600'}">${SLOT_LABEL[s][state.lang]||s}</button>`).join('')}
+    <button onclick="setPresenterSlot(null)" class="px-2 py-1 rounded-lg text-xs font-bold ${presenterSlot===null?'bg-teal-700 text-white':'bg-slate-100 text-slate-600'}">${state.lang==='en'?'Real clock':state.lang==='ms'?'Jam sebenar':'真实时钟'}</button>`;
+}
 function aiCardText(){
   const s=timeSlot();
   if(s==='fasting') return '早上好！该测空腹血糖 + 晨起血压了。';
@@ -260,7 +282,7 @@ function renderHome(){
   </div>
 
   <div class="bg-teal-50/80 border border-teal-200 p-4 rounded-2xl">
-    <div class="text-xs font-bold text-teal-800">💡 AI 今日行动卡 (${new Date().getHours()}:00 ${timeSlot()})</div>
+    <div class="text-xs font-bold text-teal-800">💡 AI 今日行动卡 (${(SLOT_LABEL[timeSlot()]||{})[state.lang]||''} · ${timeSlot()})</div>
     <p class="text-base text-slate-800 font-medium mt-1.5 leading-relaxed" id="ai-card-text">${aiCardText()}</p>
     <div class="mt-3 flex gap-2">
       <button onclick="openCamera()" class="flex-1 py-3 min-h-[48px] bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold rounded-xl">📸 拍餐盘</button>
@@ -696,8 +718,17 @@ function startWalk(){
   const b=document.getElementById('walk-banner'); if(b) b.classList.remove('hidden');
 }
 
-/* ---- lab report archive (timeline wall) ---- */
-const LAB_ARCHIVE = [
+/* ---- clinic report export (print/PDF + clipboard) ---- */
+function printReport(){
+  window.print();
+}
+function copyReport(){
+  const txt = '本次看诊建议问医生的 3 个问题:\n1. uACR 偏高，是否需要加用护肾药物？\n2. 晚餐后血糖常超标，晚餐前方案是否需要调整？\n3. 运动后偶发低血糖，如何调整加餐？';
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>alert('📋 已复制提问清单')); }
+  else alert(txt); // clipboard unavailable: show text to copy manually
+}
+
+/* ---- lab report archive (timeline wall) ---- */const LAB_ARCHIVE = [
   {date:'2026-11-10', place:'Sunway Medical 综合复查', items:[['HbA1c','6.8%','green'],['eGFR','68','amber'],['uACR','4.2','amber']]},
   {date:'2026-08-14', place:'Klinik Kesihatan 常规复诊', items:[['HbA1c','7.2%','amber'],['eGFR','71','green'],['uACR','3.8','green']]},
   {date:'2026-05-20', place:'Gleneagles 专科门诊', items:[['LDL-C','2.4','green'],['eGFR','74','green'],['uACR','3.5','green']]},
@@ -781,6 +812,10 @@ function buildSheets(){
       <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
         <div class="text-sm font-bold text-amber-900 mb-1">💬 ${t('askDoc')}</div>
         <ol class="text-sm text-slate-700 list-decimal ml-5 space-y-1"><li>uACR 偏高，是否需要加用护肾药物？</li><li>晚餐后血糖常超标，晚餐前方案是否需要调整？</li><li>运动后偶发低血糖，如何调整加餐？</li></ol>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="printReport()" class="flex-1 py-3.5 min-h-[48px] bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold rounded-xl">📤 ${state.lang==='en'?'Export PDF / Print':state.lang==='ms'?'Eksport PDF / Cetak':'导出 PDF / 打印'}</button>
+        <button onclick="copyReport()" class="flex-1 py-3.5 min-h-[48px] bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold rounded-xl">📋 ${state.lang==='en'?'Copy question list':state.lang==='ms'?'Salin senarai soalan':'复制提问清单'}</button>
       </div>
     </div>
   </div>`;
