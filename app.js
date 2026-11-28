@@ -427,7 +427,8 @@ function renderLabs(){
     <p class="text-sm text-slate-700 leading-relaxed">${t('attr1')}</p>
   </div>
   ${doctorDashboard()}
-  ${labArchiveWall()}`;
+  ${labArchiveWall()}
+  <button onclick="openKnowledgeHub()" class="w-full py-4 min-h-[56px] bg-white border-2 border-teal-300 hover:border-teal-600 text-teal-800 text-base font-bold rounded-2xl active:scale-95">📚 ${state.lang==='en'?'Health knowledge':state.lang==='ms'?'Pengetahuan kesihatan':'健康知识库'} (肾病 · 血糖 · 血压 · 血脂)</button>`;
   switchMetric(0);
 }
 function doctorDashboard(){
@@ -923,3 +924,19 @@ closeOverlay=function(){ if(state.sos.timer){clearInterval(state.sos.timer); sta
 /* boot: restore persisted daily state, flush stale outbox, build sheets */
 if(loadLocal()) flushOutbox();   // reconnect behavior: anything queued uploads on next open
 buildSheets();
+/* PWA: register service worker (ignored on file:// — double-click still works) */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+/* mobile/webapp layout: stretch phone frame to full viewport on small screens */
+function applyLayout(){
+  const frame=document.querySelector('body > div');
+  if(!frame) return;
+  if(window.innerWidth < 480){
+    frame.className='w-full h-full bg-[#F4F6F9] flex flex-col relative';       // true fullscreen on phones
+  } else {
+    frame.className='w-full max-w-[400px] h-[820px] bg-[#F4F6F9] rounded-[40px] border-[10px] border-slate-900 shadow-2xl overflow-hidden flex flex-col relative';
+  }
+}
+applyLayout();
+window.addEventListener('resize', applyLayout);

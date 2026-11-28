@@ -1,0 +1,14 @@
+{
+  "name": "四高一肾 · 智能护航",
+  "short_name": "四高一肾",
+  "description": "Senior-friendly chronic care companion for T2DM, hypertension, hyperlipidemia and CKD. Demo prototype - AI results are simulated and not medical advice.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6F9",
+  "theme_color": "#0F766E",
+  "lang": "zh-MY",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
