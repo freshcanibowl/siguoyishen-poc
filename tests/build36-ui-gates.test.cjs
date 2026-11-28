@@ -51,3 +51,15 @@ test('Build34/35 integration remains disabled',()=>{
   assert.ok(!js.includes('fetch('));
   assert.ok(!js.includes('SYN-PAIR-ACK'));
 });
+
+test('separate mobile UX preview exposes optional Manage without clinical APIs',()=>{
+  const preview=fs.readFileSync('design/ai-missy-mobile-ux-preview.html','utf8');
+  assert.match(preview,/id="manage"/);
+  assert.match(preview,/data-module/);
+  assert.match(preview,/未连接医院或医护团队/);
+  assert.match(preview,/启用模块 ≠ 同意分享/);
+  assert.ok(!preview.includes('fetch('));
+  const js=preview.match(/<script>([\\s\\S]*?)<\\/script>/);
+  assert.ok(js);
+  new vm.Script(js[1]);
+});
