@@ -1,0 +1,30 @@
+name: Build36 Synthetic UI Safety
+on:
+  push:
+    branches: [integration/build36-ui-safety-mobile-gates]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Synthetic UI and outbox safety regression
+        run: npm run check
+      - name: Stage Capacitor web assets (not an APK)
+        run: |
+          npm run build:web
+          test -f www/index.html
+          test -f www/app.js
+          test -f www/icons/icon.svg
+      - name: Release boundary
+        run: |
+          echo "UI_SYNTHETIC_GATE=PASS"
+          echo "ACTUAL_ACE_PAIR_SYNC=NOT_VERIFIED"
+          echo "ANDROID_APK_BUILD=NOT_RUN"
+          echo "REAL_PATIENT_RELEASE=NO_GO"
