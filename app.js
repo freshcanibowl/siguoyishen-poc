@@ -203,10 +203,10 @@ function doLogin(role){
   switchTab('home');
 }
 function switchTab(tab){
-  ['home','eat','labs','family'].forEach(k=>{
+  ['home','eat','labs','family','manage'].forEach(k=>{
     document.getElementById('tab-'+k).classList.toggle('hidden', k!==tab);
     const b=document.querySelector(`[data-nav="${k}"]`);
-    b.classList.toggle('text-teal-700', k===tab); b.classList.toggle('text-slate-400', k!==tab);
+    if(b){b.classList.toggle('text-teal-700', k===tab); b.classList.toggle('text-slate-400', k!==tab);}
   });
   if(tab==='home') renderHome();
 }
