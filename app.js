@@ -45,36 +45,32 @@ function enqueueSync(eventType, payload){
     updateSyncBadge();
   }catch(e){}
 }
-function outboxCount(){ try{ return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]').filter(e=>!e.synced).length; }catch(e){ return 0; } }
+function outboxCount(){ try{ return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]').length; }catch(e){ return 0; } }
 function flushOutbox(){
-  try{
-    const box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
-    box.forEach(e=>e.synced = true);
-    localStorage.setItem(OUTBOX_KEY, JSON.stringify(box));
-  }catch(e){}
+  // No authorized backend exists. Keep every demo event local and unacknowledged.
   updateSyncBadge();
+  return false;
 }
 function updateSyncBadge(){
   const el = document.getElementById('sync-badge'); if(!el) return;
   const n = outboxCount();
-  if(offlineMode){ el.textContent = '📴 离线 · ' + n + ' 条待同步'; el.className = 'text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded'; }
-  else if(n>0){ el.textContent = '✅ 已同步 ' + n + ' 条'; el.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded'; }
-  else { el.textContent = ''; }
+  if(n>0){ el.textContent = '🔒 仅存本机 · ' + n + ' 条演示记录'; el.className = 'text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded'; }
+  else { el.textContent = '🔒 演示·未连接医护'; el.className = 'text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded'; }
 }
 function toggleOffline(){
   offlineMode = !offlineMode;
-  if(!offlineMode) flushOutbox();
+  if(!offlineMode) flushOutbox(); // UI simulation only; never uploads
   updateSyncBadge();
   renderHome();
   alert(offlineMode
-    ? '📴 已切换为离线模式：所有录入写入本地同步队列 (sync_outbox)，恢复联网后自动上传 — 演示急救倒计时在离线下照常运行。'
-    : '📶 已恢复联网：同步队列已自动上传。');
+    ? '📴 演示离线模式：记录只存在本机。没有连接医院或授权服务器。'
+    : '📶 演示联网模式：记录仍只保存在本机；未同步到医院或家属。');
 }
 
 /* record events into the outbox alongside state changes */
 function recordEvent(type, payload){
-  if(offlineMode) enqueueSync(type, payload);
-  else { enqueueSync(type, payload); flushOutbox(); } // online: queue + immediate flush demo
+  enqueueSync(type, payload); // always local; no real sync or delivery
+  if(!offlineMode) flushOutbox();
   saveLocal();
 }
 const T = { // traffic light tokens (colorblind-safe: color + shape + label)
@@ -89,9 +85,9 @@ function light(kind){ const tObj=T[kind]; const label = tObj[state.lang] || tObj
 /* ===================== i18n ===================== */
 const I18N = {
   zh: {
-    greet: '早安，陈先生', clinic: '绑定 Sunway 合作诊所', sos: '生病/急救',
+    greet: '早安，陈先生', clinic: '演示资料 · 未连接诊所', sos: '生病/急救',
     nav: {home:'今日护航', eat:'饮食营养', labs:'指标化验', family:'我的家人'},
-    ringTitle: '本周控糖护肾能量环', ringSub: '本周达标 18/22 次', familyFeed: '👧 女儿佳敏 10分钟前 查看了你的晨起血压',
+    ringTitle: '本周控糖护肾能量环', ringSub: '本周达标 18/22 次', familyFeed: '👧 演示家属动态：尚未向真实家属共享',
     liked: '❤️ 已点赞', aiLunch: '准备吃午饭了吗？外食杂菜饭记得先吃青菜豆腐，拨出三分之一白米饭！',
     medTitle: '今日药盒 (2种药)', takeAll: '一键全服', taken: '✅ 已全服打卡',
     waterTitle: '今日饮水刻度杯', waterGoal: '医生建议上限 1500ml',
@@ -125,9 +121,9 @@ const I18N = {
     famBind: '家庭邀请码', famShields: 'ABCDE 年度并发症能量盾牌', famRestock: '智能药箱与耗材余量', restockBtn: '🏥 一键联系合作药房续方',
   },
   en: {
-    greet: 'Good morning, Mr. Tan', clinic: 'Linked: Sunway partner clinic', sos: 'SOS / Sick',
+    greet: 'Good morning, Mr. Tan', clinic: 'Demo only · No clinic connected', sos: 'SOS / Sick',
     nav: {home:'Today', eat:'Nutrition', labs:'Metrics', family:'Family'},
-    ringTitle: '80/20 Weekly Energy Ring', ringSub: '18/22 on-target this week', familyFeed: '👧 Daughter Jiamin viewed your BP 10 min ago',
+    ringTitle: '80/20 Weekly Energy Ring', ringSub: '18/22 on-target this week', familyFeed: '👧 Demo family feed · Not shared with a real caregiver',
     liked: '❤️ Liked', aiLunch: 'Lunchtime! With mixed rice, veggies & tofu first, set aside 1/3 of the rice.',
     medTitle: 'Today’s med box (2 meds)', takeAll: 'Take All', taken: '✅ All taken',
     waterTitle: 'Water intake cup', waterGoal: 'Doctor limit: 1500ml',
@@ -162,9 +158,9 @@ const I18N = {
   }
 };
 I18N.ms = { // Bahasa Melayu (ms-MY)
-  greet: 'Selamat pagi, Encik Tan', clinic: 'Bersekutu: Klinik Sunway', sos: 'SOS / Sakit',
+  greet: 'Selamat pagi, Encik Tan', clinic: 'Demo sahaja · Tiada klinik disambung', sos: 'SOS / Sakit',
   nav: {home:'Penjagaan', eat:'Pemakanan', labs:'Ujian', family:'Keluarga'},
-  ringTitle: 'Gelang Kawalan Mingguan 80/20', ringSub: '18/22 kali mencapai sasaran', familyFeed: '👧 Anak Jiamin lihat tekanan darah anda 10 min lalu',
+  ringTitle: 'Gelang Kawalan Mingguan 80/20', ringSub: '18/22 kali mencapai sasaran', familyFeed: '👧 Demo keluarga sahaja · Tiada perkongsian sebenar',
   liked: '❤️ Disukai', aiLunch: 'Mahu makan tengah hari? Nasi campur: sayur & tauhu dahulu, sisihkan 1/3 nasi!',
   medTitle: 'Peti ubat hari ini (2 ubat)', takeAll: 'Ambil Semua', taken: '✅ Semua diambil',
   waterTitle: 'Cawan air hari ini', waterGoal: 'Had doktor: 1500ml',
@@ -929,7 +925,7 @@ closeOverlay=function(){ if(state.sos.timer){clearInterval(state.sos.timer); sta
   _closeOverlay(); };
 
 /* boot: restore persisted daily state, flush stale outbox, build sheets */
-if(loadLocal()) flushOutbox();   // reconnect behavior: anything queued uploads on next open
+if(loadLocal()) flushOutbox();   // demo restoration only: no upload or remote acknowledgement
 buildSheets();
 /* PWA: register service worker (ignored on file:// — double-click still works) */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
