@@ -45,3 +45,12 @@ mode: fast (autonomous goal session; hands-on checks documented inline)
 - PWA: manifest.json (standalone, teal theme), sw.js offline shell cache, theme-color/apple-touch meta, icons/icon.svg; responsive layout — phone frame collapses to true fullscreen under 480px viewport (webapp layout on mobile).
 - Android wrapper: capacitor.config.json + android-setup.sh (install/sync/open; `npx cap add android` → Build APK in Android Studio). Capacitor skill (cap-go, 3.1K installs) identified as packaging path; medical skills in ecosystem rejected (low installs, no authority) in favor of the project's own guideline corpus.
 - Verified: knowledge module 4×3 i18n completeness + render, PWA boot registration, full regression sweep. Commit: `stage 4: health knowledge hub, PWA shell, Android Capacitor wrapper`.
+## Revisions (stage 6: code-review fixes)
+Two-axis review (standards + spec, devpost docs as spec source) findings fixed:
+- Hero metrics 30px→36px (ring, glucose, BP cards; SOS clock 48px) — spec ≥32px.
+- BP red state was unreachable (bpLight precedence bug — amber checked before red): fixed; crisis BP now shows ◆ 超标.
+- toggleLang() wiped boot-built sheets via renderSOS(): now only re-renders when SOS overlay is active.
+- Camera scan setTimeout could overwrite overlays after close: tracked in scanTimer, cleared on re-scan.
+- Glucose slot chips were cosmetic: selection now persisted via data-slot-selected and stored with the record.
+- Archive wall chips now color+shape+label; attribution wording changed to advisory (建议切换…请与护理团队确认).
+Known judgement-call debt (not blocking POC, recorded for next pass): remaining zh-only hardcoded strings in some secondary surfaces, duplicated modal scaffolding, i18n ternaries → should migrate to I18N keys.

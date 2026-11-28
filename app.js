@@ -221,7 +221,10 @@ function toggleLang(){
   document.getElementById('txt-clinic').innerText = t('clinic');
   document.getElementById('btn-sos-text').innerText = t('sos');
   ['home','eat','labs','family'].forEach(k=>document.getElementById('nav-'+k).innerText=t('nav')[k]);
-  renderHome(); renderEat(); renderLabs(); renderFamily(); renderSOS();
+  renderHome(); renderEat(); renderLabs(); renderFamily();
+  // SOS overlay only re-renders when it is the active overlay (sheets at boot must survive)
+  const ovHtml=document.getElementById('overlays').innerHTML;
+  if(ovHtml.includes('sosTitle')||ovHtml.includes('15-15')) renderSOS();
 }
 
 /* ===================== tab 1: home ===================== */
@@ -256,7 +259,7 @@ function aiCardText(){
   return '睡前护足检查 + 喝水结算，然后安心休息。';
 }
 function glucoseLight(v){ return v<3.9?T.red : v>10?T.amber : T.green; }
-function bpLight(s,d){ return (s>=140||d>=90)?T.amber : (s>=180||d>=110)?T.red : T.green; }
+function bpLight(s,d){ return (s>=180||d>=110)?T.red : (s>=140||d>=90)?T.amber : T.green; }
 
 function renderHome(){
   const el=document.getElementById('tab-home');
@@ -266,7 +269,7 @@ function renderHome(){
   <div class="bg-white p-4 rounded-2xl border border-slate-200">
     <div class="flex items-center justify-between">
       <div><span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">● ${t('ringTitle')}</span>
-      <div class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">82% <span class="text-xs font-normal text-slate-500">${t('ringSub')}</span></div></div>
+      <div class="text-4xl font-extrabold text-slate-900 mt-1 tabular-nums">82% <span class="text-xs font-normal text-slate-500">${t('ringSub')}</span></div></div>
       <div class="w-14 h-14 rounded-full border-4 border-emerald-600 flex items-center justify-center font-extrabold text-emerald-700">棒!</div>
     </div>
     <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
@@ -337,14 +340,14 @@ function renderHome(){
   <div class="grid grid-cols-2 gap-3">
     <div class="bg-white p-4 rounded-2xl border border-slate-200">
       <div class="text-xs text-slate-500 font-medium">🩸 ${t('glucose')}</div>
-      <div class="text-3xl font-extrabold mt-1 tabular-nums" style="color:${gl.fg}" id="home-glucose">${g.value} <span class="text-xs font-normal text-slate-500">mmol/L</span></div>
+      <div class="text-4xl font-extrabold mt-1 tabular-nums" style="color:${gl.fg}" id="home-glucose">${g.value} <span class="text-xs font-normal text-slate-500">mmol/L</span></div>
       <div class="mt-1">${light(g.value<3.9?'red':g.value>10?'amber':'green')}</div>
       <button onclick="openSheet('sheet-glucose')" class="mt-2.5 w-full py-2.5 min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl">${t('recGlucose')}</button>
     </div>
     <div class="bg-white p-4 rounded-2xl border border-slate-200">
       <div class="text-xs text-slate-500 font-medium">💓 ${t('bp')}</div>
-      <div class="text-3xl font-extrabold mt-1 tabular-nums" style="color:${bl.fg}" id="home-bp">${state.bp.sys}/${state.bp.dia} <span class="text-xs font-normal text-slate-500">mmHg</span></div>
-      <div class="mt-1">${light((state.bp.sys>=140||state.bp.dia>=90)?'amber':'green')}</div>
+      <div class="text-4xl font-extrabold mt-1 tabular-nums" style="color:${bl.fg}" id="home-bp">${state.bp.sys}/${state.bp.dia} <span class="text-xs font-normal text-slate-500">mmHg</span></div>
+      <div class="mt-1">${light(bpLight(state.bp.sys,state.bp.dia)===T.red?'red':(state.bp.sys>=140||state.bp.dia>=90)?'amber':'green')}</div>
       <button onclick="openSheet('sheet-bp')" class="mt-2.5 w-full py-2.5 min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl">${t('recBP')}</button>
     </div>
   </div>`;
@@ -478,7 +481,7 @@ function switchMetric(i){
     `<div class="text-sm text-slate-700 leading-relaxed">最近 14 天血糖趋势 (目标 4.4–10.0 mmol/L)<div class="mt-2 flex items-end gap-1 h-24">${Array.from({length:14},(_,d)=>`<div class="flex-1 rounded-t ${[11.4,6.2,7.8,5.9,8.6,6.4,4.9,7.2,6.1,10.8,6.6,5.4,7.9,6.4][d]>10?'bg-amber-400':[11.4,6.2,7.8,5.9,8.6,6.4,4.9,7.2,6.1,10.8,6.6,5.4,7.9,6.4][d]<4.4?'bg-red-500':'bg-emerald-500'}" style="height:${[11.4,6.2,7.8,5.9,8.6,6.4,4.9,7.2,6.1,10.8,6.6,5.4,7.9,6.4][d]*7}%"></div>`).join('')}</div></div>`,
     `<div class="text-sm text-slate-700">近 14 天血压：平均 128/79 mmHg，晨起高峰已达标 ✅</div>`,
     `<div class="text-sm text-slate-700">LDL-C 2.1 ● 达标 · TG 1.4 ● 达标 · HDL-C 1.0 ▲ 偏低 · TC 4.3 ● 达标</div>`,
-    `<div class="text-sm text-slate-700 leading-relaxed">eGFR 68 mL/min ▲ · uACR 4.2 mg/mmol ▲ (微量白蛋白轻度升高)<br/><span class="text-purple-700 font-bold">🛡️ 护肾提示：已自动切换为 控糖 + 低盐优质低蛋白护肾模式</span></div>`,
+    `<div class="text-sm text-slate-700 leading-relaxed">eGFR 68 mL/min ▲ · uACR 4.2 mg/mmol ▲ (微量白蛋白轻度升高)<br/><span class="text-purple-700 font-bold">🛡️ 护肾提示：建议切换为 控糖 + 低盐优质低蛋白护肾模式（请与护理团队确认）</span></div>`,
   ];
   document.getElementById('metric-panel').innerHTML=panels[i];
 }
@@ -553,6 +556,7 @@ function openCamera(){
     <button onclick="closeOverlay()" class="mt-4 text-slate-400 text-sm underline">${t('sosExit')}</button>
   </div>`;
 }
+let scanTimer=null;
 let camSwipeX=null;
 function camTouchStart(e){ camSwipeX = (e.touches?e.touches[0].clientX:e.clientX); }
 function camTouchEnd(e){
@@ -568,7 +572,8 @@ function simulateScan(btn){
   const glyphs={food:'🍛',lab:'📋',device:'📟',pill:'💊'};
   if(document.getElementById('cam-frame')) document.getElementById('cam-frame').textContent = glyphs[mode];
   btn.innerText=t('searching');
-  setTimeout(()=>{
+  if(scanTimer) clearTimeout(scanTimer);
+  scanTimer=setTimeout(()=>{
     const ov=document.getElementById('overlays');
     if(mode==='device'){
       // simulated BP/glucose meter screen OCR → value confirmation dialog
@@ -627,7 +632,7 @@ function simulateScan(btn){
               <div class="text-xl font-extrabold tabular-nums" style="color:${T[k].fg}">${v}</div>
               <div class="text-xs font-bold" style="color:${T[k].fg}">${s} ${state.lang==='en'?T[k].en:T[k].zh}</div></div>`).join('')}
           </div>
-          <div class="p-3 bg-purple-100 text-purple-900 text-sm font-bold rounded-lg">🛡️ ${t('kthree')}: eGFR/uACR 升高 — 已自动切换 控糖 + 低盐优质低蛋白护肾模式</div>
+          <div class="p-3 bg-purple-100 text-purple-900 text-sm font-bold rounded-lg">🛡️ ${t('kthree')}: eGFR/uACR 升高 — 建议切换 控糖 + 低盐优质低蛋白护肾模式（请与医护确认）</div>
           <div class="text-xs text-slate-500">${t('ocrSaved')} · 2026-11-10 综合复查报告 (Sunway Medical)</div>
           <button onclick="closeOverlay();switchTab('labs')" class="w-full py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-800 text-white text-base font-bold rounded-xl">📊 ${t('nav').labs}</button>
         </div>
@@ -749,7 +754,7 @@ function labArchiveWall(){
             <button onclick="alert('演示：打开 ${r.date} 原始化验单图片与 OCR 结果')" class="text-xs font-bold text-teal-700 underline">${t('archiveView')}</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            ${r.items.map(([n,v,k])=>`<span class="px-2 py-1 rounded-lg text-xs font-bold tabular-nums" style="color:${T[k].fg};background:${T[k].bg}">${n} ${v}</span>`).join('')}
+            ${r.items.map(([n,v,k])=>`<span class="px-2 py-1 rounded-lg text-xs font-bold tabular-nums" style="color:${T[k].fg};background:${T[k].bg}">${T[k].dot} ${n} ${v} ${state.lang==='en'?T[k].en:state.lang==='ms'?T[k].ms:T[k].zh}</span>`).join('')}
           </div>
         </div>
       </div>`).join('')}
@@ -776,7 +781,7 @@ function buildSheets(){
         <button onclick="closeSheet('sheet-glucose')" class="text-slate-400 text-2xl px-2">✕</button></div>
       <input id="g-val" type="number" step="0.1" inputmode="decimal" placeholder="6.4 (mmol/L)" class="w-full px-4 py-4 text-3xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
       <div class="mt-3"><div class="text-sm font-bold text-slate-600 mb-1.5">${t('slot')} (已按时间自动选择)</div>
-        <div class="grid grid-cols-5 gap-1.5 text-xs font-bold">${['空腹','早餐后','午餐后','晚餐后','睡前'].map(s=>`<button type="button" onclick="[...this.parentNode.children].forEach(b=>b.className='py-2.5 min-h-[44px] rounded-lg bg-slate-100 text-slate-500');this.className='py-2.5 min-h-[44px] rounded-lg bg-teal-700 text-white'" class="py-2.5 min-h-[44px] rounded-lg bg-teal-700 text-white">${s}</button>`).join('')}</div></div>
+        <div class="grid grid-cols-5 gap-1.5 text-xs font-bold">${['空腹','早餐后','午餐后','晚餐后','睡前'].map(s=>`<button type="button" onclick="[...this.parentNode.children].forEach(b=>{b.className='py-2.5 min-h-[44px] rounded-lg bg-slate-100 text-slate-500';b.removeAttribute('data-slot-selected')});this.className='py-2.5 min-h-[44px] rounded-lg bg-teal-700 text-white';this.setAttribute('data-slot-selected','1')" class="py-2.5 min-h-[44px] rounded-lg bg-teal-700 text-white">${s}</button>`).join('')}</div></div>
       <div class="mt-3 flex flex-wrap gap-2">${chipRow()}</div>
       <button id="g-save" onclick="saveGlucose()" class="mt-4 w-full py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-800 text-white text-lg font-bold rounded-xl disabled:opacity-40" disabled>${t('save')}</button>
     </div>
@@ -829,7 +834,9 @@ function buildSheets(){
 function saveGlucose(){
   const v=parseFloat(document.getElementById('g-val').value);
   if(!v) return;
-  state.glucose={value:v,slot:'manual'};
+  const slotBtn=document.querySelector('#sheet-glucose [data-slot-selected]') || null;
+  const slotText=(slotBtn&&slotBtn.innerText)||(I18N[state.lang].slots||['空腹','早餐后','午餐后','晚餐后','睡前'])[0];
+  state.glucose={value:v,slot:slotText};
   recordEvent('glucose', state.glucose);
   closeSheet('sheet-glucose'); renderHome();
 }
