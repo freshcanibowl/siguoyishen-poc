@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">四高一肾智能护航</string>
+    <string name="title_activity_main">四高一肾智能护航</string>
+    <string name="package_name">my.siguoyishen.poc</string>
+    <string name="custom_url_scheme">my.siguoyishen.poc</string>
+</resources>

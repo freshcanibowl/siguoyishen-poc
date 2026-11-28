@@ -288,6 +288,7 @@ function renderHome(){
       <button onclick="openCamera()" class="flex-1 py-3 min-h-[48px] bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold rounded-xl">📸 拍餐盘</button>
       <button onclick="switchTab('labs')" class="flex-1 py-3 min-h-[48px] bg-white border-2 border-teal-700 text-teal-800 text-sm font-bold rounded-xl">📊 看趋势</button>
     </div>
+    <button onclick="openKnowledgeHub()" class="mt-2 w-full py-2.5 min-h-[44px] bg-white/70 border border-teal-200 text-teal-800 text-xs font-bold rounded-xl">📚 ${state.lang==='en'?'Learn: kidney · glucose · BP · lipids':state.lang==='ms'?'Belajar: buah pinggang · gula · BP · lemak':'📚 学一点：肾病 · 血糖 · 血压 · 血脂'}</button>
   </div>
 
   <div class="bg-white p-4 rounded-2xl border border-slate-200">
