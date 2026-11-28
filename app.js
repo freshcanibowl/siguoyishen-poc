@@ -925,8 +925,7 @@ function hypoNext(stillLow){
 /* clear timers when overlays close */
 const _closeOverlay=closeOverlay;
 closeOverlay=function(){ if(state.sos.timer){clearInterval(state.sos.timer); state.sos.timer=null;}
-  if(state.walkTimer){ clearInterval(state.walkTimer); state.walkTimer=null;
-    const b=document.getElementById('walk-banner'); if(b) b.classList.add('hidden'); }
+  // walk timer intentionally survives overlay close: the 15-min countdown lives on the home banner
   _closeOverlay(); };
 
 /* boot: restore persisted daily state, flush stale outbox, build sheets */

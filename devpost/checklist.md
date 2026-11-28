@@ -54,3 +54,7 @@ Two-axis review (standards + spec, devpost docs as spec source) findings fixed:
 - Glucose slot chips were cosmetic: selection now persisted via data-slot-selected and stored with the record.
 - Archive wall chips now color+shape+label; attribution wording changed to advisory (建议切换…请与护理团队确认).
 Known judgement-call debt (not blocking POC, recorded for next pass): remaining zh-only hardcoded strings in some secondary surfaces, duplicated modal scaffolding, i18n ternaries → should migrate to I18N keys.
+## Revisions (browser-verified round)
+- CUA live-browser walkthrough (Chrome, http://127.0.0.1:8642) verified: login → home → med one-tap (✅) → water buttons → 3-language cycle live (华→EN→BM) → offline badge → camera 4-mode overlay in BM → meal analysis (▲ Berhati-hati, 68.5g, kidney note, 3 checkboxes) — all rendered correctly.
+- Live test caught a bug headless smoke missed: startWalk() followed by closeOverlay() killed the walk countdown (closeOverlay wrapper cleared walkTimer). Fixed: walk timer survives overlay close; banner verified visible + ticking.
+- Root cause of "webpage won't open": file:// blocks Tailwind CDN + SW registration. Must serve over HTTP (python -m http.server 8642 or any static host). Documented in README.
