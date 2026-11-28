@@ -1,0 +1,29 @@
+version: 2.1
+jobs:
+  synthetic-ui-checks:
+    docker:
+      - image: cimg/node:22.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Javascript syntax, no-fake-sync tests and Android web staging
+          command: |
+            set -eu
+            node --version
+            npm run check
+            npm run build:web
+            test -f www/index.html
+            test -f www/app.js
+            test -f www/knowledge.js
+            test -f www/sw.js
+            test -f www/icons/icon.svg
+            echo "BUILD36_SYNTHETIC_UI_GATE=PASS"
+      - store_artifacts:
+          path: www
+          destination: synthetic-preview-only
+workflows:
+  validate-synthetic-ui:
+    jobs:
+      - synthetic-ui-checks
+# No deployment, signing or medical data sync. Merge/deploy needs separate review.
