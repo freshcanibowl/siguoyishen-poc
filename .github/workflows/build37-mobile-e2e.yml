@@ -20,8 +20,12 @@ jobs:
         run: |
           npm install --no-save playwright@1.57.0
           npx playwright install --with-deps chromium
+      - name: Build local offline Tailwind CSS before browser tests
+        run: npm run build:web
       - name: Inspect real mobile UI and Manage preferences
-        run: node e2e/build37-browser.cjs
+        run: |
+          node e2e/build37-browser.cjs
+          node e2e/build38-offline.cjs
   android-debug:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -46,9 +50,13 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
           test -f app/build/outputs/apk/debug/app-debug.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/public/styles/app.css'
+          sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: build37-synthetic-debug-apk-not-for-clinical-use
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
           retention-days: 7
 # Explicitly excludes real patient data, signed release and Play Store publishing.
