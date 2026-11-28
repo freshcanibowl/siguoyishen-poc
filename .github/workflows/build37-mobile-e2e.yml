@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   real-mobile-chromium:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
       - name: Inspect real mobile UI and Manage preferences
         run: node e2e/build37-browser.cjs
   android-debug:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
