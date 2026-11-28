@@ -59,7 +59,7 @@ test('separate mobile UX preview exposes optional Manage without clinical APIs',
   assert.match(preview,/未连接医院或医护团队/);
   assert.match(preview,/启用模块 ≠ 同意分享/);
   assert.ok(!preview.includes('fetch('));
-  const js=preview.match(/<script>([\\s\\S]*?)<\\/script>/);
-  assert.ok(js);
-  new vm.Script(js[1]);
+  const inlineScript=preview.split('<script>')[1]?.split('</script>')[0];
+  assert.ok(inlineScript);
+  new vm.Script(inlineScript);
 });
