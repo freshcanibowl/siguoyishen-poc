@@ -21,7 +21,7 @@ mode: fast (autonomous goal session; hands-on checks documented inline)
 ## Final Review
 
 - [x] Verify: open index.html, walk entire Core Journey 1–9, zero console errors
-- [ ] Revisions from review applied and re-verified
+- [x] Revisions from review applied and re-verified (ship round: node --check on app.js, inline script parse check on index.html, shipped-feature grep verification — all PASS)
 
 ## Code Tour and App Map
 
