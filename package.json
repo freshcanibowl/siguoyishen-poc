@@ -4,7 +4,10 @@
   "description": "An ultra-low-friction chronic-care app prototype for elderly \"four highs + one kidney\" patients (T2DM · hypertension · hyperlipidemia · CKD) and their family caregivers, optimized for the Malaysian/SEA context. Built on three principles:",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check manage.js && node --check app.js && node --check knowledge.js && node --test tests/*.test.cjs",
+    "build:web": "node scripts/stage-web.cjs",
+    "build:css": "npx --yes tailwindcss@3.4.17 --config tailwind.config.cjs --input styles/input.css --output styles/app.css --minify"
   },
   "repository": {
     "type": "git",

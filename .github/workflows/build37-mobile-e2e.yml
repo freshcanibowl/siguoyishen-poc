@@ -1,0 +1,62 @@
+name: Build37 Mobile UX and Capacitor Debug
+on:
+  push:
+    branches: [integration/build36-ui-safety-mobile-gates]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-mobile-chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Install Playwright Chromium for real browser E2E
+        run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Build local offline Tailwind CSS before browser tests
+        run: npm run build:web
+      - name: Inspect real mobile UI and Manage preferences
+        run: |
+          node e2e/build37-browser.cjs
+          node e2e/build38-offline.cjs
+  android-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-java@v4
+        with: {distribution: 'temurin', java-version: '21'}
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: npm ci
+      - name: Stage and sync current web UI to existing Capacitor project
+        run: |
+          npm run check
+          npm run build:web
+          npx cap sync android
+      - name: Assemble new synthetic debug APK
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+          test -f app/build/outputs/apk/debug/app-debug.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/public/styles/app.css'
+          sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build37-synthetic-debug-apk-not-for-clinical-use
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          retention-days: 7
+# Explicitly excludes real patient data, signed release and Play Store publishing.
