@@ -20,7 +20,7 @@ STUDIO_JBR="/c/Program Files/Android/Android Studio/jbr"
 
 copy_web() {
   mkdir -p www
-  cp index.html app.js knowledge.js manifest.json sw.js www/
+  cp index.html app.js manage.js knowledge.js manifest.json sw.js www/
   cp -r icons www/icons
 }
 
