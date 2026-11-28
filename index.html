@@ -55,6 +55,7 @@
         <div class="flex items-center gap-1.5 mt-0.5">
           <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded" id="txt-clinic">演示资料 · 未连接诊所</span>
           <span id="sync-badge" role="status" aria-live="polite"></span>
+          <button onclick="switchTab('manage')" class="text-xs font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 px-2 py-1 rounded border border-teal-200 min-h-[44px]" aria-label="Manage health functions">⚙️ Manage</button>
           <button onclick="toggleLang()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">🌐 <span id="lang-label">华</span></button>
           <button onclick="toggleOffline()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300" aria-label="切换离线模式">📴</button>
           <button onclick="togglePresenterBar()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300" aria-label="演示模式">🎬</button>
@@ -69,6 +70,7 @@
       <div id="tab-eat" class="hidden space-y-4"></div>
       <div id="tab-labs" class="hidden space-y-4"></div>
       <div id="tab-family" class="hidden space-y-4"></div>
+      <div id="tab-manage" class="hidden space-y-4"></div>
     </div>
 
     <!-- bottom nav -->
@@ -91,5 +93,6 @@
 
 <script src="knowledge.js"></script>
 <script src="app.js"></script>
+<script src="manage.js"></script>
 </body>
 </html>
