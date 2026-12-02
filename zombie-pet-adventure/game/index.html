@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>主人与宠物：末日冒险</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#111;font-family:"Comic Sans MS","Microsoft YaHei",sans-serif;height:100%}
+  #c{display:block;width:100vw;height:100vh}
+  .hud{position:fixed;user-select:none;-webkit-user-select:none}
+  #topbar{top:10px;left:12px;right:12px;display:flex;gap:10px;align-items:center;pointer-events:none}
+  .chip{background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:6px 14px;font-size:16px}
+  #nightChip{margin-left:auto;background:#3b2a6b}
+  #banner{top:22%;left:0;right:0;text-align:center;font-size:52px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transition:opacity .5s}
+  #hpwrap{bottom:70px;left:12px;width:200px}
+  #hpbar{height:16px;background:rgba(0,0,0,.55);border-radius:8px;overflow:hidden}
+  #hpfill{height:100%;width:100%;background:#4cd964;transition:width .3s,background .3s}
+  #hplabel{color:#fff;font-size:13px;text-shadow:0 1px 3px #000;margin-bottom:2px}
+  #doghint{bottom:40px;left:12px;color:#ffd97a;font-size:14px;text-shadow:0 1px 3px #000}
+  #hint{bottom:12px;left:12px;color:#eee;font-size:13px;text-shadow:0 1px 3px #000}
+  #gameover{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:10}
+  #gameover h1{font-size:46px;margin:0 0 10px}
+  #gameover p{font-size:22px}
+  #restart{margin-top:18px;font-size:20px;padding:10px 32px;border-radius:12px;border:none;background:#e74c3c;color:#fff;cursor:pointer}
+  #webglfail{position:fixed;inset:0;color:#fff;display:none;align-items:center;justify-content:center;font-size:18px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="topbar">
+  <div class="chip" id="woodChip">🪵 木头 0</div>
+  <div class="chip" id="foodChip">🍖 食物 0</div>
+  <div class="chip" id="nightChip">🌞 第 1 天</div>
+</div>
+<div class="hud" id="banner"></div>
+<div class="hud" id="hpwrap"><div id="hplabel">主人 HP 100</div><div id="hpbar"><div id="hpfill"></div></div></div>
+<div class="hud" id="doghint">🐶 点树木/箱子 派狗狗去捡</div>
+<div class="hud" id="hint">WASD 移动 · 空格/点僵尸攻击 · 点墙洞建墙(3🪵) · 点营地牌(10🍖) 解锁新园区</div>
+<div id="gameover"><h1>💀 末日降临</h1><p id="survived">你坚持了 1 个夜晚</p><button id="restart">再来一次</button></div>
+<div id="webglfail">你的浏览器不支持 WebGL，无法运行游戏。</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
