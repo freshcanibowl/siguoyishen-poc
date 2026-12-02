@@ -156,10 +156,123 @@ function makeDog() {
 var dog = makeDog();
 var dogAngle = 0;
 
+// ---------- dog FSM ----------
+// modes: 'follow' | 'toTree' | 'toCrate' | 'chew' | 'return'
+var dogState = { mode: 'follow', targetTree: -1, targetCrate: -1, carry: null, carryTimer: 0 };
+
+function nearestResource(kind, pos) {
+  var list = kind === 'tree' ? state.trees : state.crates;
+  var best = -1, bd = 1e9;
+  for (var i = 0; i < list.length; i++) {
+    if (!list[i].alive) continue;
+    var d = pos.distanceToSquared(list[i].group ? list[i].group.position : list[i].mesh.position);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+function sendDog(kind) {
+  var idx = nearestResource(kind, owner.position);
+  if (idx < 0) return;
+  if (kind === 'tree') { dogState.mode = 'toTree'; dogState.targetTree = idx; }
+  else { dogState.mode = 'toCrate'; dogState.targetCrate = idx; }
+  dogState.carry = null;
+}
+
+// pop text feedback in HUD
+function popRes(kind) {
+  var chip = kind === 'wood' ? woodChip : foodChip;
+  chip.style.transform = 'scale(1.25)';
+  setTimeout(function () { chip.style.transform = ''; }, 150);
+}
+
+function stepDog(dt) {
+  var speed = 11;
+  var tp = null;
+  var mode = dogState.mode;
+  if (mode === 'follow') {
+    var behind = owner.position.clone().add(new THREE.Vector3(-Math.sin(ownerAngle) * -2.2, 0, -Math.cos(ownerAngle) * -2.2));
+    // stay 2.2 units behind owner
+    behind = owner.position.clone().sub(new THREE.Vector3(Math.sin(ownerAngle), 0, Math.cos(ownerAngle)).multiplyScalar(2.2));
+    if (dog.position.distanceTo(behind) > 0.6) tp = behind;
+  } else if (mode === 'toTree') {
+    var tree = state.trees[dogState.targetTree];
+    if (!tree || !tree.alive) { dogState.mode = 'follow'; }
+    else {
+      tp = tree.group.position;
+      if (dog.position.distanceTo(tp) < 2.2) { dogState.mode = 'chew'; dogState.carryTimer = 1.0; }
+    }
+  } else if (mode === 'toCrate') {
+    var crate = state.crates[dogState.targetCrate];
+    if (!crate || !crate.alive) { dogState.mode = 'follow'; }
+    else {
+      tp = crate.mesh.position;
+      if (dog.position.distanceTo(tp) < 2.0) { dogState.mode = 'chew'; dogState.carryTimer = 1.0; }
+    }
+  } else if (mode === 'chew') {
+    dogState.carryTimer -= dt;
+    dog.rotation.y += dt * 12; // busy dig/chew spin
+    if (dogState.carryTimer <= 0) {
+      if (dogState.targetTree >= 0 && state.trees[dogState.targetTree] && state.trees[dogState.targetTree].alive) {
+        var t = state.trees[dogState.targetTree];
+        t.alive = false; t.group.visible = false; t.respawn = 20;
+        state.wood += 3; popRes('wood');
+        dogState.targetTree = -1; dogState.mode = 'follow';
+      } else if (dogState.targetCrate >= 0 && state.crates[dogState.targetCrate] && state.crates[dogState.targetCrate].alive) {
+        var c = state.crates[dogState.targetCrate];
+        c.alive = false; c.mesh.visible = false; c.respawn = 25;
+        state.food += 3; popRes('food');
+        dogState.targetCrate = -1; dogState.mode = 'follow';
+      }
+    }
+    tp = null;
+  }
+  if (tp) {
+    var dir = tp.clone().sub(dog.position); dir.y = 0;
+    var dist = dir.length();
+    if (dist > 0.05) {
+      dir.normalize().multiplyScalar(Math.min(speed * dt, dist));
+      dog.position.add(dir);
+      dogAngle = Math.atan2(dir.x, dir.z);
+    }
+    dog.rotation.y = dogAngle;
+    if (dog.userData.tail) dog.userData.tail.rotation.z = Math.sin(elapsed * 14) * 0.5;
+  }
+  // respawn resources
+  state.trees.forEach(function (t) {
+    if (!t.alive) { t.respawn -= dt; if (t.respawn <= 0) { t.alive = true; t.group.visible = true; } }
+  });
+  state.crates.forEach(function (c) {
+    if (!c.alive) { c.respawn -= dt; if (c.respawn <= 0) { c.alive = true; c.mesh.visible = true; } }
+  });
+}
+
+// ---------- mouse picking ----------
+var raycaster = new THREE.Raycaster();
+var mouseNDC = new THREE.Vector2();
+canvas.addEventListener('pointerdown', function (ev) {
+  window.__clicks = (window.__clicks || 0) + 1;
+  mouseNDC.x = (ev.clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  // trees & crates first
+  var treeMeshes = state.trees.filter(function (t) { return t.alive; }).map(function (t) { return t.group; });
+  var crateMeshes = state.crates.filter(function (c) { return c.alive; }).map(function (c) { return c.mesh; });
+  var hits = raycaster.intersectObjects(treeMeshes.concat(crateMeshes), true);
+  if (hits.length) {
+    var obj = hits[0].object;
+    while (obj.parent && obj.parent !== scene) obj = obj.parent;
+    for (var i = 0; i < state.trees.length; i++) if (state.trees[i].group === obj) { sendDog('tree'); return; }
+    for (var j = 0; j < state.crates.length; j++) if (state.crates[j].mesh === obj) { sendDog('crate'); return; }
+  }
+  onWorldClick && onWorldClick(ev); // later slices hook here
+});
+
 // ---------- input ----------
 var keys = {};
 window.addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = true; });
 window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+var onWorldClick = null; // assigned by later slices
 
 // camera follow
 function updateCamera() {
@@ -220,9 +333,40 @@ function step(dt) {
   }
   owner.rotation.y = ownerAngle;
   owner.position.y = Math.abs(Math.sin(elapsed * 10)) * 0.12 * (mv.lengthSq() > 0 ? 1 : 0);
+  stepDog(dt);
   updateCamera();
   updateHUD();
 }
 
 animate();
+
+// ---------- autotest mode (?autotest=1): scripted scenario, results written to DOM ----------
+if (location.search.indexOf('autotest') >= 0) {
+  var out = document.createElement('pre');
+  out.id = 'autotest-out';
+  out.style.cssText = 'position:fixed;top:90px;left:12px;color:#0f0;font-size:12px;z-index:20;white-space:pre-wrap';
+  document.body.appendChild(out);
+  var lines = [];
+  function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
+  log('starting');
+  // synchronous fixed-step sim, independent of throttled rAF/intervals
+  var results = {};
+  sendDog('tree');
+  var treeIdx = dogState.targetTree;
+  var tree = state.trees[treeIdx];
+  for (var fi = 0; fi < 60 * 8; fi++) step(1 / 60);
+  results = {
+    wood: state.wood,
+    treeConsumed: tree && !tree.alive,
+    dogReturned: dog.position.distanceTo(owner.position) < 4
+  };
+  log(JSON.stringify(results));
+  window.__game.testResults = results;
+}
+
+// exposed for headless testing
+window.__game = { state: state, sendDog: sendDog, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
+window.__diag = function () {
+  return JSON.stringify({ mode: dogState.mode, tree: dogState.targetTree, dogX: +dog.position.x.toFixed(1), dogZ: +dog.position.z.toFixed(1), ownerX: +owner.position.x.toFixed(1), ownerZ: +owner.position.z.toFixed(1) });
+};
 })();
