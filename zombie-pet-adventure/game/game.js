@@ -494,6 +494,9 @@ function stepPhase(dt) {
   setNight(t);
 }
 onWorldClick = function (ev) {
+  // camp rescue first
+  var campHits = raycaster.intersectObjects([campFlag, campPad], true);
+  if (campHits.length) { rescueCamp(); return; }
   // wall slot click: raycast markers
   mouseNDC.x = (ev.clientX / window.innerWidth) * 2 - 1;
   mouseNDC.y = -(ev.clientY / window.innerHeight) * 2 + 1;
@@ -507,6 +510,23 @@ onWorldClick = function (ev) {
     }
   }
 };
+
+// ---------- camp rescue & expansion ----------
+var RESCUE_COST = 10;
+function rescueCamp() {
+  if (state.campRescued) return;
+  if (state.food < RESCUE_COST) { showBanner('🍖 食物不足 (' + state.food + '/' + RESCUE_COST + ')', '#ffb0b0'); return; }
+  state.food -= RESCUE_COST;
+  state.campRescued = true;
+  showBanner('🏕️ 营地救援成功！新园区解锁！', '#a0ffb0');
+  // unlock expansion zone: new trees & crates there
+  [[34, 74], [-34, 74], [0, 82], [22, 88], [-22, 88]].forEach(function (s) { state.trees.push(makeTree(s[0], s[1])); });
+  [[12, 70], [-12, 70], [0, 92]].forEach(function (s) { state.crates.push(makeCrate(s[0], s[1])); });
+  // campfire at camp: heal aura
+  var fire = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.4, 6), new THREE.MeshLambertMaterial({ color: 0xff7733 }));
+  fire.position.set(0, 0.7, 52);
+  scene.add(fire);
+}
 
 // camera follow
 function updateCamera() {
@@ -573,6 +593,10 @@ function step(dt) {
   stepPhase(dt);
   stepZombies(dt);
   stepDogCombat(dt);
+  // campfire heal aura after rescue
+  if (state.campRescued && owner.position.distanceTo(campPos) < 8 && state.ownerHp < 100) {
+    state.ownerHp = Math.min(100, state.ownerHp + dt * 2);
+  }
   updateCamera();
   updateHUD();
 }
@@ -622,7 +646,7 @@ if (location.search.indexOf('autotest') >= 0) {
 }
 
 // exposed for headless testing
-window.__game = { state: state, zombies: zombiePool, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
+window.__game = { state: state, zombies: zombiePool, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, rescueCamp: rescueCamp, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
 window.__diag = function () {
   return JSON.stringify({ mode: dogState.mode, tree: dogState.targetTree, dogX: +dog.position.x.toFixed(1), dogZ: +dog.position.z.toFixed(1), ownerX: +owner.position.x.toFixed(1), ownerZ: +owner.position.z.toFixed(1) });
 };
