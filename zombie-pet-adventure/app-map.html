@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>App Map — 主人与宠物：末日冒险</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#222}
+h1{font-size:26px} h2{font-size:19px;border-bottom:2px solid #e74c3c;padding-bottom:4px;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid #ccc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f7e2d9}
+code{background:#f4f4f4;padding:1px 5px;border-radius:4px}
+.file{font-weight:bold;color:#c0392b}
+</style>
+</head>
+<body>
+<h1>🗺️ App Map — 主人与宠物：末日冒险</h1>
+<p>Three.js low-poly survival POC。启动：<code>cd zombie-pet-adventure && python -m http.server 8130</code> → 打开 <code>/game/index.html</code></p>
+
+<h2>文件地图</h2>
+<table>
+<tr><th>文件</th><th>作用</th></tr>
+<tr><td class="file">game/index.html</td><td>页面骨架：canvas + HUD（资源条、HP、昼夜横幅、游戏结束面板）</td></tr>
+<tr><td class="file">game/game.js</td><td>全部游戏逻辑（单文件）：场景搭建 → 主角/狗狗 → 墙 → 昼夜 → 僵尸池 → 战斗 → 营地解锁 → autotest</td></tr>
+<tr><td class="file">game/three.min.js</td><td>Three.js r128（本地内联，无构建步骤）</td></tr>
+<tr><td class="file">devpost/*</td><td>scope / prd / spec / checklist 规划文档</td></tr>
+</table>
+
+<h2>一次点击的旅程（代码导览）</h2>
+<table>
+<tr><th>步骤</th><th>代码位置 (game/game.js)</th></tr>
+<tr><td>1. 玩家点击树</td><td><code>handlePointerDown()</code> — 射线拾取，命中树 → <code>sendDog('tree')</code></td></tr>
+<tr><td>2. 狗狗跑向树</td><td><code>stepDog()</code> — FSM: follow → toTree → chew</td></tr>
+<tr><td>3. 咬树得木头</td><td>chew 分支：<code>state.wood += 3</code>，树进入 20s 重生</td></tr>
+<tr><td>4. 建墙</td><td><code>onWorldClick → buildWall()</code>：3 木头换 HP100 墙段，弹入动画在 <code>stepWalls()</code></td></tr>
+<tr><td>5. 天黑</td><td><code>stepPhase()</code> 60s 后 <code>togglePhase()</code> → <code>spawnWave()</code></td></tr>
+<tr><td>6. 僵尸啃墙</td><td><code>stepZombies()</code>：瞄准最近已建墙（<code>nearestBuiltWall</code>），HP≤0 墙塌，僵尸转而追主人</td></tr>
+<tr><td>7. 反击</td><td><code>ownerAttack()</code>（空格/点击，2.6 距离）+ <code>stepDogCombat()</code>（狗狗自动咬）</td></tr>
+<tr><td>8. 救援营地</td><td><code>rescueCamp()</code>：10 食物 → 北区解锁（新树/箱）+ 篝火回血光环</td></tr>
+</table>
+
+<h2>关键状态</h2>
+<p><code>state</code>（wood/food/night/phase/ownerHp/campRescued/walls/zombies）· <code>dogState</code>（follow/toTree/toCrate/chew）· 僵尸用 <code>zombiePool</code> 对象池（24 个，复用不新建）。</p>
+
+<h2>验证入口</h2>
+<p><code>/game/index.html?autotest=1</code> — 同步跑完 fetch→build→siege→combat 并把 JSON 写到页面 <code>#autotest-out</code>。</p>
+</body>
+</html>

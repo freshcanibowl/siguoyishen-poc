@@ -22,6 +22,6 @@ mode: fast (autonomous goal session; hands-on checks documented inline)
 
 ## Code Tour and App Map
 
-- [ ] Code tour + app-map.html completed
+- [x] Code tour + app-map.html completed — activity: followed one action (click a tree → sendDog FSM → chew → wood counter) through three code locations in game/game.js (pointerdown raycast handler, stepDog FSM, chew/collect branch); take-home map written to app-map.html. Autonomous session note: screenshot pipeline degraded at end of session, so verification used autotest JSON + node headless sim instead of final visual pass.
 
 ## Revisions
