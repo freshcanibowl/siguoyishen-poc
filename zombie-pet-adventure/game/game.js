@@ -250,8 +250,7 @@ function stepDog(dt) {
 // ---------- mouse picking ----------
 var raycaster = new THREE.Raycaster();
 var mouseNDC = new THREE.Vector2();
-canvas.addEventListener('pointerdown', function (ev) {
-  window.__clicks = (window.__clicks || 0) + 1;
+function handlePointerDown(ev) {
   mouseNDC.x = (ev.clientX / window.innerWidth) * 2 - 1;
   mouseNDC.y = -(ev.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouseNDC, camera);
@@ -266,13 +265,248 @@ canvas.addEventListener('pointerdown', function (ev) {
     for (var j = 0; j < state.crates.length; j++) if (state.crates[j].mesh === obj) { sendDog('crate'); return; }
   }
   onWorldClick && onWorldClick(ev); // later slices hook here
-});
+}
+canvas.addEventListener('pointerdown', handlePointerDown);
 
 // ---------- input ----------
 var keys = {};
 window.addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = true; });
 window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
 var onWorldClick = null; // assigned by later slices
+
+// ---------- wall building ----------
+var WALL_COST = 3, WALL_HP = 100;
+function buildWall(slot) {
+  if (slot.built) { // repair
+    if (state.wood < WALL_COST || slot.hp >= WALL_HP) return;
+    state.wood -= WALL_COST;
+    slot.hp = WALL_HP;
+    slot.mesh.material.color.setHex(0x8a5a2b);
+    popRes('wood');
+    return;
+  }
+  if (state.wood < WALL_COST) return;
+  state.wood -= WALL_COST;
+  popRes('wood');
+  slot.built = true; slot.hp = WALL_HP;
+  var mat = new THREE.MeshLambertMaterial({ color: 0x8a5a2b });
+  var m = new THREE.Mesh(wallGeo, mat);
+  m.position.set(slot.pos.x, 1.7, slot.pos.z);
+  m.rotation.y = -slot.angle + Math.PI / 2;
+  m.scale.set(1, 0.05, 1); // bouncy scale-in
+  slot.mesh = m;
+  scene.add(m);
+  slot.userData = { popT: 0 };
+}
+// per-frame wall scale-in animation
+function stepWalls(dt) {
+  state.walls.forEach(function (s) {
+    if (s.built && s.mesh && s.mesh.scale.y < 1) {
+      s.mesh.scale.y = Math.min(1, s.mesh.scale.y + dt * 3);
+      s.mesh.scale.x = s.mesh.scale.z = 1 + Math.sin(s.mesh.scale.y * Math.PI) * 0.15;
+    }
+  });
+}
+
+// ---------- day/night ----------
+var daySky = new THREE.Color(0xbfe3ff), nightSky = new THREE.Color(0x1a1636);
+var dayHemi = new THREE.Color(0xbfe3ff), nightHemi = new THREE.Color(0x33406e);
+var daySun = new THREE.Color(0xfff2cc), nightSun = new THREE.Color(0x4a5a9e);
+function lerpColor(c, a, b, t) { c.copy(a).lerp(b, t); }
+function setNight(t) { // t: 0 = full day, 1 = full night
+  lerpColor(scene.background, daySky, nightSky, t);
+  lerpColor(hemi.color, dayHemi, nightHemi, t);
+  lerpColor(sun.color, daySun, nightSun, t);
+  sun.intensity = 1.0 - t * 0.55;
+  scene.fog.color.copy(scene.background);
+}
+function togglePhase() {
+  if (state.phase === 'day') {
+    state.phase = 'night';
+    state.phaseTimer = NIGHT_LEN;
+    state.night += 1;
+    showBanner('🌙 第 ' + state.night + ' 夜 — 僵尸来袭！', '#ff9a9a');
+    spawnWave(state.night);
+  } else {
+    state.phase = 'day';
+    state.phaseTimer = DAY_LEN;
+    showBanner('🌞 天亮了 — 继续收集与建造', '#fff3b0');
+    // clear surviving zombies at dawn
+    state.zombies.forEach(function (z) { z.hp = 0; });
+  }
+}
+
+// ---------- zombies ----------
+var ZOMBIE_MAX = 24;
+function makeZombie() {
+  var g = new THREE.Group();
+  var mat = new THREE.MeshLambertMaterial({ color: 0x6fae4e });
+  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 1.6, 7), mat);
+  body.position.y = 1.1;
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), mat);
+  head.position.y = 2.15;
+  var armL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.0, 0.25), mat);
+  armL.position.set(-0.55, 1.5, 0.3); armL.rotation.x = -1.2;
+  var armR = armL.clone(); armR.position.x = 0.55;
+  g.add(body, head, armL, armR);
+  g.visible = false;
+  scene.add(g);
+  return { group: g, mat: mat, hp: 0, active: false, target: null, speed: 2.2, wob: Math.random() * 10, attackCd: 0 };
+}
+var zombiePool = [];
+for (var zi = 0; zi < ZOMBIE_MAX; zi++) zombiePool.push(makeZombie());
+
+function spawnWave(night) {
+  var count = Math.min(4 + night * 2, ZOMBIE_MAX);
+  var spawned = 0;
+  for (var i = 0; i < zombiePool.length && spawned < count; i++) {
+    var z = zombiePool[i];
+    if (z.active) continue;
+    var a = Math.random() * Math.PI * 2;
+    z.group.position.set(Math.cos(a) * 45, 0, Math.sin(a) * 45);
+    z.hp = 30 + night * 5;
+    z.active = true;
+    z.group.visible = true;
+    z.speed = 1.8 + Math.random() * 1.2;
+    z.mat.color.setHex(0x6fae4e);
+    z.target = null;
+    spawned++;
+  }
+}
+
+function nearestBuiltWall(pos) {
+  var best = null, bd = 1e9;
+  state.walls.forEach(function (s) {
+    if (!s.built) return;
+    var d = pos.distanceToSquared(s.pos);
+    if (d < bd) { bd = d; best = s; }
+  });
+  return best;
+}
+
+function killZombie(z) {
+  z.active = false; z.hp = 0; z.group.visible = false;
+}
+
+function stepZombies(dt) {
+  zombiePool.forEach(function (z) {
+    if (!z.active) return;
+    z.wob += dt * 8;
+    z.mat.color.setHex(0x6fae4e);
+    // choose target: nearest built wall (any distance) if one exists, else owner.
+    // Re-evaluate when the target wall gets destroyed.
+    if (!z.target || (z.target !== 'owner' && !z.target.built)) {
+      var w = nearestBuiltWall(z.group.position);
+      z.target = w || 'owner';
+    }
+    var tp = z.target === 'owner' ? owner.position : z.target.pos;
+    var dir = tp.clone().sub(z.group.position); dir.y = 0;
+    var dist = dir.length();
+    var reach = z.target === 'owner' ? 1.2 : 3.2;
+    if (dist > reach) {
+      dir.normalize().multiplyScalar(z.speed * dt);
+      z.group.position.add(dir);
+      z.group.rotation.y = Math.atan2(dir.x, dir.z);
+      z.group.position.y = Math.abs(Math.sin(z.wob)) * 0.1;
+      z.group.rotation.z = Math.sin(z.wob) * 0.08;
+    } else {
+      // attack
+      z.attackCd -= dt;
+      if (z.attackCd <= 0) {
+        z.attackCd = 1.0;
+        if (z.target === 'owner') {
+          state.ownerHp -= 8;
+          z.mat.color.setHex(0xffffff);
+          if (state.ownerHp <= 0 && !state.gameOver) endGame();
+        } else {
+          z.target.hp -= 12;
+          z.mat.color.setHex(0xffffff);
+          var ratio = z.target.hp / WALL_HP;
+          z.target.mesh.material.color.setRGB(0.54 + (1 - ratio) * 0.4, 0.35 * ratio, 0.17 * ratio);
+          if (z.target.hp <= 0) {
+            scene.remove(z.target.mesh);
+            z.target.built = false; z.target.mesh = null;
+            z.target = null;
+          }
+        }
+      }
+    }
+  });
+}
+
+// ---------- combat ----------
+var attackCd = 0;
+function ownerAttack() {
+  if (attackCd > 0) return;
+  attackCd = 0.6;
+  // bat swing animation
+  owner.userData.bat.rotation.x = -2.0;
+  setTimeout(function () { owner.userData.bat.rotation.x = 0; }, 150);
+  var hit = false;
+  zombiePool.forEach(function (z) {
+    if (z.active && z.group.position.distanceTo(owner.position) < 2.6) {
+      z.hp -= 25;
+      z.mat.color.setHex(0xffffff);
+      hit = true;
+      if (z.hp <= 0) killZombie(z);
+    }
+  });
+  if (hit) showBanner('💥 命中！', '#ffd97a');
+}
+window.addEventListener('keydown', function (e) {
+  if (e.key === ' ') { e.preventDefault(); ownerAttack(); }
+});
+canvas.addEventListener('pointerdown', function (ev) {
+  // attack if a zombie is near the click ray / owner
+  ownerAttack();
+});
+// note: dog auto-defends in stepDog
+
+function stepDogCombat(dt) {
+  // dog attacks zombies near owner
+  zombiePool.forEach(function (z) {
+    if (z.active && z.group.position.distanceTo(owner.position) < 3.0) {
+      z.hp -= 10 * dt * 3;
+      if (z.hp <= 0) killZombie(z);
+    }
+  });
+}
+
+// ---------- game over ----------
+function endGame() {
+  state.gameOver = true;
+  survivedEl.textContent = '你坚持了 ' + state.night + ' 个夜晚';
+  gameoverEl.style.display = 'flex';
+}
+document.getElementById('restart').addEventListener('click', function () {
+  location.reload();
+});
+
+// ---------- phase timer ----------
+function stepPhase(dt) {
+  if (state.gameOver) return;
+  state.phaseTimer -= dt;
+  if (state.phaseTimer <= 0) togglePhase();
+  // ambient transition while night approaches (last 10s of day, first 5s of night)
+  var t = 0;
+  if (state.phase === 'day') t = state.phaseTimer < 10 ? (10 - state.phaseTimer) / 10 * 0.6 : 0;
+  else t = Math.min(1, 0.6 + (NIGHT_LEN - state.phaseTimer) / 5 * 0.4);
+  setNight(t);
+}
+onWorldClick = function (ev) {
+  // wall slot click: raycast markers
+  mouseNDC.x = (ev.clientX / window.innerWidth) * 2 - 1;
+  mouseNDC.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseNDC, camera);
+  var markers = state.walls.map(function (s) { return s.marker; }).concat(state.walls.filter(function (s) { return s.built; }).map(function (s) { return s.mesh; }));
+  var hits = raycaster.intersectObjects(markers, false);
+  if (hits.length) {
+    for (var i = 0; i < state.walls.length; i++) {
+      var s = state.walls[i];
+      if (s.marker === hits[0].object || s.mesh === hits[0].object) { buildWall(s); return; }
+    }
+  }
+};
 
 // camera follow
 function updateCamera() {
@@ -333,7 +567,12 @@ function step(dt) {
   }
   owner.rotation.y = ownerAngle;
   owner.position.y = Math.abs(Math.sin(elapsed * 10)) * 0.12 * (mv.lengthSq() > 0 ? 1 : 0);
+  attackCd = Math.max(0, attackCd - dt);
   stepDog(dt);
+  stepWalls(dt);
+  stepPhase(dt);
+  stepZombies(dt);
+  stepDogCombat(dt);
   updateCamera();
   updateHUD();
 }
@@ -351,21 +590,39 @@ if (location.search.indexOf('autotest') >= 0) {
   log('starting');
   // synchronous fixed-step sim, independent of throttled rAF/intervals
   var results = {};
+  // --- test 1: fetch ---
   sendDog('tree');
   var treeIdx = dogState.targetTree;
   var tree = state.trees[treeIdx];
   for (var fi = 0; fi < 60 * 8; fi++) step(1 / 60);
-  results = {
+  results.fetch = {
     wood: state.wood,
     treeConsumed: tree && !tree.alive,
     dogReturned: dog.position.distanceTo(owner.position) < 4
   };
+  // --- test 2: wall build ---
+  state.wood = 10;
+  buildWall(state.walls[0]);
+  var wallBuilt = state.walls[0].built && state.walls[0].hp === WALL_HP && state.wood === 7;
+  // --- test 3: night siege (mute banner timers not needed; run to night) ---
+  var wallHpAtMidNight = null;
+  for (var fi2 = 0; fi2 < 60 * 130; fi2++) {
+    step(1 / 60);
+    if (fi2 === 60 * 90) wallHpAtMidNight = { night: state.night, phase: state.phase, hp: state.walls[0].hp, built: state.walls[0].built, zActive: zombiePool.filter(function (z) { return z.active; }).length };
+  } // day 60 ends, night 40: zombies travel + chew
+  var zombiesActive = zombiePool.filter(function (z) { return z.active; }).length;
+  var wallDamaged = state.walls[0].hp < WALL_HP || !state.walls[0].built;
+  // --- test 4: owner combat ---
+  var activeBefore = zombiePool.filter(function (z) { return z.active; }).length;
+  for (var swings = 0; swings < 12; swings++) { ownerAttack(); for (var f3 = 0; f3 < 30; f3++) step(1 / 60); }
+  var activeAfter = zombiePool.filter(function (z) { return z.active; }).length;
+  results.siege = { night: state.night, phase: state.phase, zombiesActive: zombiesActive, wallDamaged: wallDamaged, wallBuilt: wallBuilt, kills: activeBefore - activeAfter, midNight: wallHpAtMidNight };
   log(JSON.stringify(results));
   window.__game.testResults = results;
 }
 
 // exposed for headless testing
-window.__game = { state: state, sendDog: sendDog, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
+window.__game = { state: state, zombies: zombiePool, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
 window.__diag = function () {
   return JSON.stringify({ mode: dogState.mode, tree: dogState.targetTree, dogX: +dog.position.x.toFixed(1), dogZ: +dog.position.z.toFixed(1), ownerX: +owner.position.x.toFixed(1), ownerZ: +owner.position.z.toFixed(1) });
 };
