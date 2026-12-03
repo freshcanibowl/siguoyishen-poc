@@ -120,17 +120,45 @@ var expGround = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), new THREE.MeshL
 expGround.rotation.x = -Math.PI / 2; expGround.position.set(0, 0.01, 92);
 scene.add(expGround);
 
-// ---------- owner ----------
+// ---------- owner (蓝卫衣程序员男主: messy dark hair, blue hoodie, black tee, dark jeans, sneakers) ----------
 function makeOwner() {
   var g = new THREE.Group();
-  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 1.6, 8), new THREE.MeshLambertMaterial({ color: 0x3b7dd8 }));
-  body.position.y = 1.2;
-  var head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshLambertMaterial({ color: 0xf1c27d }));
-  head.position.y = 2.35;
-  var bat = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.6, 6), new THREE.MeshLambertMaterial({ color: 0x8a5a2b }));
-  bat.position.set(0.7, 1.4, 0.2);
+  var hoodie = new THREE.MeshLambertMaterial({ color: 0x5b8bc4 });  // muted blue hoodie
+  var dark = new THREE.MeshLambertMaterial({ color: 0x2e3238 });    // jeans / boots
+  var skin = new THREE.MeshLambertMaterial({ color: 0xe8b88f });
+  var hairM = new THREE.MeshLambertMaterial({ color: 0x241a12 });   // messy dark brown
+  // legs (jeans) + sneakers
+  var legL = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.85, 6), dark);
+  legL.position.set(-0.18, 0.55, 0);
+  var legR = legL.clone(); legR.position.x = 0.18;
+  var shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.4), new THREE.MeshLambertMaterial({ color: 0xd8d4cc }));
+  shoeL.position.set(-0.18, 0.09, 0.06);
+  var shoeR = shoeL.clone(); shoeR.position.x = 0.18;
+  // hoodie torso: main body + hood bump on back
+  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.95, 8), hoodie);
+  torso.position.y = 1.45;
+  var hood = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), hoodie);
+  hood.position.set(0, 1.78, -0.22);
+  hood.scale.set(1, 0.7, 0.7);
+  // black tee strip at waist
+  var tee = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.37, 0.18, 8), new THREE.MeshLambertMaterial({ color: 0x17181c }));
+  tee.position.y = 1.02;
+  // arms (hoodie sleeves) slightly A-pose
+  var armL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.72, 6), hoodie);
+  armL.position.set(-0.48, 1.42, 0);
+  armL.rotation.z = 0.18;
+  var armR = armL.clone(); armR.position.x = 0.48; armR.rotation.z = -0.18;
+  // head + messy hair cap
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), skin);
+  head.position.y = 2.1;
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), hairM);
+  hair.position.set(0, 2.18, -0.04);
+  hair.scale.set(1, 0.82, 1);
+  // baseball bat (kept from combat)
+  var bat = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 1.5, 6), new THREE.MeshLambertMaterial({ color: 0x9c6a35 }));
+  bat.position.set(0.72, 1.35, 0.2);
   bat.rotation.z = 0.5;
-  g.add(body, head, bat);
+  g.add(legL, legR, shoeL, shoeR, torso, hood, tee, armL, armR, head, hair, bat);
   g.userData.bat = bat;
   scene.add(g);
   return g;
@@ -139,16 +167,44 @@ var owner = makeOwner();
 owner.position.set(0, 0, 4);
 var ownerAngle = 0;
 
-// ---------- dog (placeholder body; behavior lands slice 2) ----------
+// ---------- dog (奶油色博美 Alpha Pom: fluffy cream fur, curled tail, cyan glowing harness) ----------
 function makeDog() {
   var g = new THREE.Group();
-  var body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.6, 0.6), new THREE.MeshLambertMaterial({ color: 0xc8a165 }));
-  body.position.y = 0.65;
-  var head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.45), new THREE.MeshLambertMaterial({ color: 0xc8a165 }));
-  head.position.set(0.8, 0.95, 0);
-  var tail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.14), new THREE.MeshLambertMaterial({ color: 0xb08d55 }));
-  tail.position.set(-0.8, 0.9, 0);
-  g.add(body, head, tail);
+  var cream = new THREE.MeshLambertMaterial({ color: 0xf2e3c8 });
+  var creamDark = new THREE.MeshLambertMaterial({ color: 0xdfc9a3 });
+  // fluffy double-sphere body
+  var body = new THREE.Mesh(new THREE.SphereGeometry(0.52, 10, 8), cream);
+  body.position.y = 0.72;
+  body.scale.set(1.25, 1, 0.95);
+  var rump = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), cream);
+  rump.position.set(-0.42, 0.78, 0);
+  // legs (short, fluffy)
+  var legGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.42, 6);
+  var legFL = new THREE.Mesh(legGeo, creamDark); legFL.position.set(0.32, 0.24, 0.2);
+  var legFR = legFL.clone(); legFR.position.z = -0.2;
+  var legBL = legFL.clone(); legBL.position.x = -0.5;
+  var legBR = legBL.clone(); legBR.position.z = -0.2;
+  // head: sphere + tiny muzzle + ears
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), cream);
+  head.position.set(0.58, 1.02, 0);
+  var muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), creamDark);
+  muzzle.position.set(0.9, 0.94, 0);
+  var nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshLambertMaterial({ color: 0x1c1c1c }));
+  nose.position.set(1.0, 0.96, 0);
+  var earGeo = new THREE.ConeGeometry(0.1, 0.22, 5);
+  var earL = new THREE.Mesh(earGeo, creamDark); earL.position.set(0.5, 1.34, 0.16);
+  var earR = earL.clone(); earR.position.z = -0.16;
+  // signature curled pom tail over the back
+  var tail = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.09, 6, 12, Math.PI * 1.4), cream);
+  tail.position.set(-0.78, 1.06, 0);
+  tail.rotation.y = Math.PI / 2;
+  tail.rotation.x = 0.3;
+  // cyan glowing harness across the chest
+  var harness = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.06, 6, 14, Math.PI), new THREE.MeshLambertMaterial({ color: 0x35e0d0, emissive: 0x18b0a2 }));
+  harness.position.set(0.1, 0.82, 0);
+  harness.rotation.y = Math.PI / 2;
+  harness.rotation.z = -Math.PI / 2;
+  g.add(body, rump, legFL, legFR, legBL, legBR, head, muzzle, nose, earL, earR, tail, harness);
   g.userData.tail = tail;
   scene.add(g);
   return g;
