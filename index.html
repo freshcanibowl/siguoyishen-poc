@@ -2,7 +2,7 @@
 <html lang="zh-MY">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>四高一肾 · 智能护航 — POC</title>
 <meta name="theme-color" content="#0F766E" />
 <link rel="manifest" href="manifest.json" />
@@ -14,6 +14,13 @@
 <style>
   body{font-family:'Inter','Noto Sans SC',system-ui,sans-serif;background:#E2E8F0;}
   .tabular-nums{font-variant-numeric:tabular-nums;}
+  html{color-scheme:light}
+  body>*{touch-action:manipulation}
+  .no-scrollbar{overscroll-behavior:contain}
+  button,input,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+  @media (max-width:480px){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
   .no-scrollbar::-webkit-scrollbar{display:none}
   .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
   @media print{ /* clinic report PDF export: hide app chrome, print report only */
@@ -79,7 +86,7 @@
 
   <!-- overlays (built by later slices) -->
   <div id="presenter-bar" class="hidden bg-amber-50 border-t border-amber-200 px-3 py-2 flex items-center gap-1.5 flex-wrap shrink-0"></div>
-  <div id="overlays"></div>
+  <div id="overlays" aria-live="polite"></div>
 </div>
 
 <script src="knowledge.js"></script>

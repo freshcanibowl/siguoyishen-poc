@@ -64,3 +64,15 @@ This PoC is the patient-facing portal candidate for the AI Missy × PAIR × ACE 
 - Gaps before any real integration (from Build 34/35, still HOLD): PAIR renal-intake.v1 requires de-identification + measurement-confidence fields — the PoC's records lack provenance/confidence; escalation-status mapping (review_context→monitor etc.) is an unapproved proposal; SYN-PAIR-ACK receiver contract has no PAIR counterpart yet.
 - Required work before wiring this UI to PAIR/ACE: implement the intake schema (source, unit, confidence, human_confirmation, subject match) in the outbox payloads; keep PAIR's deterministic renal rules authoritative — this UI must never re-grade urgency.
 Verdict: UI-layer GO as design reference; data-layer integration HOLD pending Build 35's canonical mapping being approved; real patient data NO-GO.
+## Revisions (stage 7: UX upgrade per installed skills)
+Skills found & installed via skills.sh ecosystem: vercel-labs/agent-skills@web-design-guidelines (939.6K installs, official Vercel), tailwind-css-patterns (18.6K), wcag-accessibility-audit (1.7K). Vercel Web Interface Guidelines audit produced 17 findings; all fixed:
+- Focus visibility: focus-visible outlines on all buttons/inputs (keyboard users previously invisible)
+- touch-action: manipulation on interactive elements (removes double-tap zoom delay); -webkit-tap-highlight-color transparent
+- overscroll-behavior: contain in scroll containers (no scroll chaining inside sheets)
+- Safe areas: viewport-fit=cover + env(safe-area-inset-*) body padding on phones (notched devices)
+- color-scheme: light declared (native inputs render correctly)
+- aria-live="polite" on overlays container (AI analysis result announced to screen readers)
+- aria-label="Close" on all 9 sheet/overlay ✕ buttons, enlarged to 48px hit targets
+- autocomplete="off" on numeric inputs; placeholders end with …; literal ... → …
+- transition-all → explicit transition; prefers-reduced-motion honored (animations collapse to .01ms)
+Verified: full flow smoke pass post-patch; APK www re-synced. Commit: `stage 7: UX upgrade per Vercel Web Interface Guidelines (17 fixes)`.

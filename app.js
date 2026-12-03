@@ -39,7 +39,7 @@ function loadLocal(){
 function enqueueSync(eventType, payload){
   try{
     const box = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
-    box.push({id: 'evt-' + Date.now() + '-' + Math.random().toString(36).slice(2,6),
+    box.push({id: 'evt-'+Date.now() + '-' + Math.random().toString(36).slice(2,6),
               type: eventType, payload, queuedAt: new Date().toISOString(), synced: false});
     localStorage.setItem(OUTBOX_KEY, JSON.stringify(box));
     updateSyncBadge();
@@ -297,7 +297,7 @@ function renderHome(){
   <div class="bg-white p-4 rounded-2xl border border-slate-200">
     <div class="flex items-center justify-between mb-2">
       <span class="text-base font-bold text-slate-900">💊 ${t('medTitle')}</span>
-      <button id="btn-meds" onclick="takeAllMeds()" class="px-4 py-2.5 min-h-[48px] ${state.medsTaken?'bg-emerald-700':'bg-slate-900 hover:bg-slate-800'} text-white text-sm font-bold rounded-xl transition-all">${state.medsTaken?t('taken'):t('takeAll')}</button>
+      <button id="btn-meds" onclick="takeAllMeds()" class="px-4 py-2.5 min-h-[48px] ${state.medsTaken?'bg-emerald-700':'bg-slate-900 hover:bg-slate-800'} text-white text-sm font-bold rounded-xl transition">${state.medsTaken?t('taken'):t('takeAll')}</button>
     </div>
     <div class="text-sm text-slate-600 space-y-1">
       <div>• 二甲双胍 <span class="text-slate-400">(Metformin 500mg · 随餐)</span></div>
@@ -321,7 +321,7 @@ function renderHome(){
   <div class="bg-white p-4 rounded-2xl border border-slate-200">
     <div class="text-base font-bold text-slate-900 mb-2">⚖️ ${t('weightTitle')}</div>
     <div class="flex items-center gap-2 mb-3">
-      <input id="w-val" type="number" step="0.1" inputmode="decimal" placeholder="62.0" class="w-28 px-3 py-3 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none" onchange="saveWeight(this.value)"/>
+      <input id="w-val" type="number" step="0.1" inputmode="decimal" autocomplete="off" placeholder="62.0…" class="w-28 px-3 py-3 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none" onchange="saveWeight(this.value)"/>
       <span class="text-sm text-slate-500 font-bold">kg</span>
       <span class="text-xs text-slate-400">3 日前 60.1 kg</span>
     </div>
@@ -553,7 +553,7 @@ function openCamera(){
     </div>
     <div class="w-56 h-56 rounded-3xl border-4 border-dashed border-teal-400 flex items-center justify-center text-7xl mb-6" id="cam-frame">🍛</div>
     <button id="btn-shoot" onclick="simulateScan(this)" class="px-6 py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-700 text-white text-lg font-bold rounded-2xl">${t('simShoot')}</button>
-    <button onclick="closeOverlay()" class="mt-4 text-slate-400 text-sm underline">${t('sosExit')}</button>
+    <button onclick="closeOverlay()" aria-label="Close overlay" class="mt-4 text-slate-400 text-sm underline min-h-[44px] min-w-[44px]">${t('sosExit')}</button>
   </div>`;
 }
 let scanTimer=null;
@@ -581,7 +581,7 @@ function simulateScan(btn){
       <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
         <div class="bg-[#F4F6F9] rounded-t-3xl p-5 space-y-3">
           <div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-900">📟 ${t('ocrDeviceTitle')}</span>
-            <button onclick="closeOverlay()" class="text-slate-400 text-2xl px-2">✕</button></div>
+            <button onclick="closeOverlay()" aria-label="Close" class="text-slate-400 text-2xl px-2 min-h-[48px] min-w-[48px]">✕</button></div>
           <div class="text-xs text-slate-500">${t('ocrDeviceHint')}</div>
           <div class="grid grid-cols-2 gap-3">
             <div class="p-4 bg-white rounded-2xl border border-slate-200">
@@ -608,7 +608,7 @@ function simulateScan(btn){
       <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
         <div class="bg-[#F4F6F9] rounded-t-3xl p-5 max-h-[90%] overflow-y-auto no-scrollbar space-y-3">
           <div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-900">💊 ${t('ocrPillTitle')}</span>
-            <button onclick="closeOverlay()" class="text-slate-400 text-2xl px-2">✕</button></div>
+            <button onclick="closeOverlay()" aria-label="Close" class="text-slate-400 text-2xl px-2 min-h-[48px] min-w-[48px]">✕</button></div>
           <div class="text-xs text-slate-500">${t('ocrPillHint')}</div>
           ${pills.map(([n,s,c])=>`<div class="p-3 bg-white rounded-xl border border-slate-200">
             <div class="text-sm font-extrabold text-slate-900">${n}</div>
@@ -625,7 +625,7 @@ function simulateScan(btn){
       <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col justify-end">
         <div class="bg-[#F4F6F9] rounded-t-3xl p-5 max-h-[90%] overflow-y-auto no-scrollbar space-y-3">
           <div class="flex items-center justify-between"><span class="text-lg font-extrabold text-slate-900">📄 ${t('ocrTitle')}</span>
-            <button onclick="closeOverlay()" class="text-slate-400 text-2xl px-2">✕</button></div>
+            <button onclick="closeOverlay()" aria-label="Close" class="text-slate-400 text-2xl px-2 min-h-[48px] min-w-[48px]">✕</button></div>
           <div class="grid grid-cols-2 gap-2">
             ${rows.map(([n,v,k,s])=>`<div class="p-3 rounded-xl border border-slate-200 bg-white">
               <div class="text-xs text-slate-500 font-bold">${n}</div>
@@ -676,7 +676,7 @@ function openVoiceSheet(){
       <div class="text-sm text-emerald-700 font-bold mt-2">${t('voiceApplied')}</div>
       <button onclick="closeOverlay();renderHome()" class="mt-3 w-full py-3.5 min-h-[48px] bg-[#0F766E] text-white font-bold rounded-xl">${t('save')}</button>
     </div>
-    <button onclick="closeOverlay()" class="mt-4 text-slate-400 text-sm underline">${t('sosExit')}</button>
+    <button onclick="closeOverlay()" aria-label="Close overlay" class="mt-4 text-slate-400 text-sm underline min-h-[44px] min-w-[44px]">${t('sosExit')}</button>
   </div>`;
 }
 function voiceStart(e){ e.preventDefault&&e.preventDefault();
@@ -778,8 +778,8 @@ function buildSheets(){
   <div id="sheet-glucose" class="hidden absolute inset-0 bg-slate-900/50 z-40 flex flex-col justify-end">
     <div class="bg-white rounded-t-3xl p-5">
       <div class="flex justify-between items-center mb-3"><span class="text-lg font-extrabold text-slate-900">🩸 ${t('gsTitle')}</span>
-        <button onclick="closeSheet('sheet-glucose')" class="text-slate-400 text-2xl px-2">✕</button></div>
-      <input id="g-val" type="number" step="0.1" inputmode="decimal" placeholder="6.4 (mmol/L)" class="w-full px-4 py-4 text-3xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
+        <button onclick="closeSheet('sheet-glucose')" aria-label="Close" class="text-slate-400 text-2xl px-2 min-h-[48px] min-w-[48px]">✕</button></div>
+      <input id="g-val" type="number" step="0.1" inputmode="decimal" autocomplete="off" placeholder="6.4 mmol/L…" class="w-full px-4 py-4 text-3xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
       <div class="mt-3"><div class="text-sm font-bold text-slate-600 mb-1.5">${t('slot')} (已按时间自动选择)</div>
         <div class="grid grid-cols-5 gap-1.5 text-xs font-bold">${['空腹','早餐后','午餐后','晚餐后','睡前'].map(s=>`<button type="button" onclick="[...this.parentNode.children].forEach(b=>{b.className='py-2.5 min-h-[44px] rounded-lg bg-slate-100 text-slate-500';b.removeAttribute('data-slot-selected')});this.className='py-2.5 min-h-[44px] rounded-lg bg-teal-700 text-white';this.setAttribute('data-slot-selected','1')" class="py-2.5 min-h-[44px] rounded-lg bg-teal-700 text-white">${s}</button>`).join('')}</div></div>
       <div class="mt-3 flex flex-wrap gap-2">${chipRow()}</div>
@@ -789,11 +789,11 @@ function buildSheets(){
   <div id="sheet-bp" class="hidden absolute inset-0 bg-slate-900/50 z-40 flex flex-col justify-end">
     <div class="bg-white rounded-t-3xl p-5">
       <div class="flex justify-between items-center mb-3"><span class="text-lg font-extrabold text-slate-900">💓 ${t('bpTitle')}</span>
-        <button onclick="closeSheet('sheet-bp')" class="text-slate-400 text-2xl px-2">✕</button></div>
+        <button onclick="closeSheet('sheet-bp')" aria-label="Close" class="text-slate-400 text-2xl px-2 min-h-[48px] min-w-[48px]">✕</button></div>
       <div class="grid grid-cols-3 gap-2">
-        <input id="b-sys" type="number" inputmode="numeric" placeholder="126" class="px-3 py-4 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
-        <input id="b-dia" type="number" inputmode="numeric" placeholder="78" class="px-3 py-4 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
-        <input id="b-hr" type="number" inputmode="numeric" placeholder="72" class="px-3 py-4 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
+        <input id="b-sys" type="number" inputmode="numeric" autocomplete="off" placeholder="126…" class="px-3 py-4 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
+        <input id="b-dia" type="number" inputmode="numeric" autocomplete="off" placeholder="78…" class="px-3 py-4 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
+        <input id="b-hr" type="number" inputmode="numeric" autocomplete="off" placeholder="72…" class="px-3 py-4 text-2xl font-extrabold tabular-nums border-2 border-slate-300 focus:border-[#0F766E] rounded-xl outline-none"/>
       </div>
       <div class="mt-3 flex flex-wrap gap-2">${['晨起静息','头晕不适','吃药前','吃药后'].map(c=>`<button type="button" onclick="this.classList.toggle('bg-teal-100');this.classList.toggle('border-teal-600')" class="px-3 py-2.5 min-h-[44px] bg-slate-100 border-2 border-slate-200 text-slate-700 text-sm font-bold rounded-full active:scale-95">${c}</button>`).join('')}</div>
       <button onclick="saveBP()" class="mt-4 w-full py-4 min-h-[56px] bg-[#0F766E] hover:bg-teal-800 text-white text-lg font-bold rounded-xl">${t('save')}</button>
@@ -802,7 +802,7 @@ function buildSheets(){
   <div id="sheet-report" class="hidden absolute inset-0 bg-slate-900/60 z-40 flex flex-col justify-end">
     <div class="bg-white rounded-t-3xl p-5 max-h-[92%] overflow-y-auto no-scrollbar space-y-3">
       <div class="flex justify-between items-center"><span class="text-lg font-extrabold text-slate-900">👨‍⚕️ ${t('reportBtn')}</span>
-        <button onclick="closeSheet('sheet-report')" class="text-slate-400 text-2xl px-2">✕</button></div>
+        <button onclick="closeSheet('sheet-report')" aria-label="Close" class="text-slate-400 text-2xl px-2 min-h-[48px] min-w-[48px]">✕</button></div>
       <div class="p-3 bg-teal-50 border border-teal-200 rounded-xl text-sm font-bold text-teal-900">📷 二维码：限时 30 分钟有效，医生扫码即可查看 (FHIR R4 演示)</div>
       <div class="p-3 rounded-xl border border-slate-200">
         <div class="text-sm font-bold text-slate-800 mb-1">1️⃣ ${t('r1')}</div>

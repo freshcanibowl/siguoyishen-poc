@@ -602,12 +602,12 @@ function animate() {
 }
 
 function step(dt) {
-  // owner movement
+  // owner movement (camera looks down +z from behind, so screen-right = world -x)
   var mv = new THREE.Vector3();
   if (keys['w']) mv.z += 1;
   if (keys['s']) mv.z -= 1;
-  if (keys['a']) mv.x -= 1;
-  if (keys['d']) mv.x += 1;
+  if (keys['a']) mv.x += 1;
+  if (keys['d']) mv.x -= 1;
   if (mv.lengthSq() > 0) {
     mv.normalize().multiplyScalar(9 * dt);
     owner.position.add(mv);
