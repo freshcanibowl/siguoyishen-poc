@@ -18,6 +18,9 @@
   #hplabel{color:#fff;font-size:13px;text-shadow:0 1px 3px #000;margin-bottom:2px}
   #doghint{bottom:40px;left:12px;color:#ffd97a;font-size:14px;text-shadow:0 1px 3px #000}
   #hint{bottom:12px;left:12px;color:#eee;font-size:13px;text-shadow:0 1px 3px #000}
+  #dogbtns{bottom:110px;left:12px;display:flex;flex-direction:column;gap:8px}
+  .dbtn{font-size:22px;width:54px;height:54px;border-radius:14px;border:none;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;touch-action:manipulation}
+  .dbtn:active{background:rgba(255,255,255,.3)}
   #gameover{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:10}
   #gameover h1{font-size:46px;margin:0 0 10px}
   #gameover p{font-size:22px}
@@ -36,9 +39,13 @@
 <div class="hud" id="hpwrap"><div id="hplabel">主人 HP 100</div><div id="hpbar"><div id="hpfill"></div></div></div>
 <div class="hud" id="doghint">🐶 点树木/箱子 派狗狗去捡</div>
 <div class="hud" id="hint">WASD 移动 · 空格/点僵尸攻击 · 点墙洞建墙(3🪵) · 点营地牌(10🍖) 解锁新园区</div>
+<div class="hud" id="dogbtns">
+  <button class="dbtn" id="btnWood" title="派狗狗捡木头">🪵</button>
+  <button class="dbtn" id="btnFood" title="派狗狗捡食物">🍖</button>
+</div>
 <div id="gameover"><h1>💀 末日降临</h1><p id="survived">你坚持了 1 个夜晚</p><button id="restart">再来一次</button></div>
 <div id="webglfail">你的浏览器不支持 WebGL，无法运行游戏。</div>
 <script src="three.min.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

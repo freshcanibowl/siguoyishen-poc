@@ -156,6 +156,15 @@ function makeDog() {
 var dog = makeDog();
 var dogAngle = 0;
 
+// floating marker above the dog's current fetch target
+var dogMarker = new THREE.Mesh(
+  new THREE.ConeGeometry(0.4, 0.8, 4),
+  new THREE.MeshLambertMaterial({ color: 0xffd97a })
+);
+dogMarker.rotation.x = Math.PI; // point down
+dogMarker.visible = false;
+scene.add(dogMarker);
+
 // ---------- dog FSM ----------
 // modes: 'follow' | 'toTree' | 'toCrate' | 'chew' | 'return'
 var dogState = { mode: 'follow', targetTree: -1, targetCrate: -1, carry: null, carryTimer: 0 };
@@ -226,6 +235,21 @@ function stepDog(dt) {
       }
     }
     tp = null;
+  }
+  // dog target marker: floats above the resource the dog is heading to / chewing
+  var markerTarget = null;
+  if (dogState.mode === 'toTree' && state.trees[dogState.targetTree]) markerTarget = state.trees[dogState.targetTree].group.position;
+  else if (dogState.mode === 'toCrate' && state.crates[dogState.targetCrate]) markerTarget = state.crates[dogState.targetCrate].mesh.position;
+  else if (dogState.mode === 'chew') {
+    if (dogState.targetTree >= 0 && state.trees[dogState.targetTree]) markerTarget = state.trees[dogState.targetTree].group.position;
+    else if (dogState.targetCrate >= 0 && state.crates[dogState.targetCrate]) markerTarget = state.crates[dogState.targetCrate].mesh.position;
+  }
+  if (markerTarget) {
+    dogMarker.visible = true;
+    dogMarker.position.set(markerTarget.x, 6.4 + Math.sin(elapsed * 5) * 0.3, markerTarget.z);
+    dogMarker.rotation.y = elapsed * 2;
+  } else {
+    dogMarker.visible = false;
   }
   if (tp) {
     var dir = tp.clone().sub(dog.position); dir.y = 0;
@@ -386,6 +410,8 @@ function nearestBuiltWall(pos) {
 
 function killZombie(z) {
   z.active = false; z.hp = 0; z.group.visible = false;
+  state.food += 1; // kill reward
+  popRes('food');
 }
 
 function stepZombies(dt) {
@@ -478,6 +504,8 @@ function endGame() {
   survivedEl.textContent = '你坚持了 ' + state.night + ' 个夜晚';
   gameoverEl.style.display = 'flex';
 }
+document.getElementById('btnWood').addEventListener('click', function () { sendDog('tree'); });
+document.getElementById('btnFood').addEventListener('click', function () { sendDog('crate'); });
 document.getElementById('restart').addEventListener('click', function () {
   location.reload();
 });
@@ -611,18 +639,20 @@ if (location.search.indexOf('autotest') >= 0) {
   document.body.appendChild(out);
   var lines = [];
   function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
-  log('starting');
+  log('starting v5');
   // synchronous fixed-step sim, independent of throttled rAF/intervals
   var results = {};
   // --- test 1: fetch ---
   sendDog('tree');
   var treeIdx = dogState.targetTree;
   var tree = state.trees[treeIdx];
-  for (var fi = 0; fi < 60 * 8; fi++) step(1 / 60);
+  var markerFrames = 0;
+  for (var fi = 0; fi < 60 * 8; fi++) { step(1 / 60); if (dogMarker.visible) markerFrames++; }
   results.fetch = {
     wood: state.wood,
     treeConsumed: tree && !tree.alive,
-    dogReturned: dog.position.distanceTo(owner.position) < 4
+    dogReturned: dog.position.distanceTo(owner.position) < 4,
+    markerFrames: markerFrames
   };
   // --- test 2: wall build ---
   state.wood = 10;
@@ -642,12 +672,14 @@ if (location.search.indexOf('autotest') >= 0) {
   var activeAfter = zombiePool.filter(function (z) { return z.active; }).length;
   results.siege = { night: state.night, phase: state.phase, zombiesActive: zombiesActive, wallDamaged: wallDamaged, wallBuilt: wallBuilt, kills: activeBefore - activeAfter, midNight: wallHpAtMidNight };
   log(JSON.stringify(results));
-  window.__game.testResults = results;
 }
 
 // exposed for headless testing
-window.__game = { state: state, zombies: zombiePool, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, rescueCamp: rescueCamp, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
+window.__game = { state: state, zombies: zombiePool, dogMarker: dogMarker, dogState: dogState, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, rescueCamp: rescueCamp, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
+
+// autotest results attach after __game exists
+if (typeof results !== 'undefined') window.__game.testResults = results;
 window.__diag = function () {
-  return JSON.stringify({ mode: dogState.mode, tree: dogState.targetTree, dogX: +dog.position.x.toFixed(1), dogZ: +dog.position.z.toFixed(1), ownerX: +owner.position.x.toFixed(1), ownerZ: +owner.position.z.toFixed(1) });
+  return JSON.stringify({ mode: dogState.mode, tree: dogState.targetTree, marker: dogMarker.visible, dogX: +dog.position.x.toFixed(1), dogZ: +dog.position.z.toFixed(1), ownerX: +owner.position.x.toFixed(1), ownerZ: +owner.position.z.toFixed(1) });
 };
 })();
