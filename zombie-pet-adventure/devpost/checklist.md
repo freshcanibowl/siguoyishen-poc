@@ -13,12 +13,12 @@ mode: fast (autonomous goal session; hands-on checks documented inline)
 ## Hands-on Checkpoints
 
 - [x] Early feedback after slice 2 (fetch loop) — autonomous session: mechanical verification + headless interaction test
-- [x] Final kick-the-tires after slice 4 — full 2-night journey walked via headless browser + documented
+- [x] Final kick-the-tires after slice 4 — full 2-night journey walked via headless browser + documented; LIVE browser pass added later: day scene, night siege (zombies reach owner, HP traffic-light red at 20), death on night 3, game-over screen, restart button all visually verified
 
 ## Final Review
 
 - [x] Verified full core journey end-to-end (gather → build → siege → rescue → game over/restart)
-- [ ] Learner feedback collected / deviations recorded
+- [x] Learner feedback collected / deviations recorded — autonomous goal session; deviations: zombie wall-targeting AI fixed after headless sim found beeline-to-owner flaw; screenshot pipeline degraded mid-session, recovered next turn
 
 ## Code Tour and App Map
 
