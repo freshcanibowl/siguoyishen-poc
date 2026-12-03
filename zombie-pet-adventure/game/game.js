@@ -631,6 +631,29 @@ function step(dt) {
 
 animate();
 
+// ---------- dirtest mode (?dirtest=1): verify left/right key mapping ----------
+if (location.search.indexOf('dirtest') >= 0) {
+  var outD = document.createElement('pre');
+  outD.id = 'dirtest-out';
+  outD.style.cssText = 'position:fixed;top:120px;left:12px;color:#0f0;font-size:12px;z-index:20;white-space:pre-wrap';
+  document.body.appendChild(outD);
+  var x0 = owner.position.x;
+  keys['d'] = true;
+  for (var di = 0; di < 60; di++) step(1 / 60);
+  keys['d'] = false;
+  var xAfterD = owner.position.x;
+  keys['a'] = true;
+  for (var ai = 0; ai < 120; ai++) step(1 / 60);
+  keys['a'] = false;
+  var xAfterA = owner.position.x;
+  // camera looks from behind (z<0) toward +z: screen-right maps to world -x, so 'd' (right) must DECREASE x
+  outD.textContent = JSON.stringify({
+    dMovesScreenRight: xAfterD < x0,
+    x0: +x0.toFixed(2), xAfterD: +xAfterD.toFixed(2), xAfterA: +xAfterA.toFixed(2),
+    aMovesScreenLeft: xAfterA > xAfterD
+  });
+}
+
 // ---------- autotest mode (?autotest=1): scripted scenario, results written to DOM ----------
 if (location.search.indexOf('autotest') >= 0) {
   var out = document.createElement('pre');
@@ -675,7 +698,7 @@ if (location.search.indexOf('autotest') >= 0) {
 }
 
 // exposed for headless testing
-window.__game = { state: state, zombies: zombiePool, dogMarker: dogMarker, dogState: dogState, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, rescueCamp: rescueCamp, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
+window.__game = { state: state, zombies: zombiePool, dogMarker: dogMarker, dogState: dogState, keys: keys, sendDog: sendDog, click: handlePointerDown, buildWall: buildWall, ownerAttack: ownerAttack, rescueCamp: rescueCamp, step: function (s) { for (var i = 0; i < s * 60; i++) step(1 / 60); } };
 
 // autotest results attach after __game exists
 if (typeof results !== 'undefined') window.__game.testResults = results;
