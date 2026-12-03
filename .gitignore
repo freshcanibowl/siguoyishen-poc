@@ -8,3 +8,5 @@ android/build/
 android/local.properties
 www/
 node_modules/
+
+server.log
