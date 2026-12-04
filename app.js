@@ -103,6 +103,8 @@ const I18N = {
     ocrPillTitle: '药盒/药袋识别 · 用药时间表已生成', ocrPillHint: '已自动创建以下服药提醒 (可在我的药箱调整)', ocrPillSaved: '✅ 用药时间表已生效，将按时提醒',
     archiveTitle: '📄 化验单存档墙', archiveView: '查看',
     ocrTitle: '化验单 OCR 自动提取', ocrSaved: '✅ 已存入化验单档案墙', ocrLipid: '血脂四项', ocrRenal: '护肾三项',
+    cardFasting: '早上好！该测空腹血糖 + 晨起血压了。', cardDinner: '晚餐前记得按医嘱服药，饭后动一动 15 分钟。', cardBedtime: '睡前护足检查 + 喝水结算，然后安心休息。',
+    seeTrend: '📊 看趋势', shootPlate: '📸 拍餐盘', board4: '四维核心看板', histTitle: '📋 历史流水 (关联归因)', docCol: '患者',
     voiceHint: '🎤 按住说话，松开结束（演示）', voiceListening: '🎤 正在聆听…（演示：松开自动识别）',
     voiceResult: '语音识别结果', voiceParsed: '“早上空腹血糖 6.5，血压 130/85”', voiceApplied: '✅ 已自动填入血糖 6.5 与血压 130/85',
     weightTitle: '体重与水肿自检', weightAlert: '⚠️ 3 天内体重上升 > 2kg — 提示水潴留风险，请联系护理团队确认', weightOk: '✅ 已记录，交由护理团队核查',
@@ -139,6 +141,8 @@ const I18N = {
     ocrPillTitle: 'Med box OCR · schedule generated', ocrPillHint: 'The following med reminders were created (editable in medbox)', ocrPillSaved: '✅ Schedule active — reminders will fire on time',
     archiveTitle: '📄 Lab report archive wall', archiveView: 'View',
     ocrTitle: 'Lab report OCR auto-extract', ocrSaved: '✅ Saved to lab archive wall', ocrLipid: 'Lipid panel (4)', ocrRenal: 'Renal panel (3)',
+    cardFasting: 'Good morning! Time for fasting glucose + morning BP.', cardDinner: 'Before dinner: meds as prescribed, then a 15-min walk after eating.', cardBedtime: 'Bedtime foot check + water tally, then rest well.',
+    seeTrend: '📊 Trends', shootPlate: '📸 Scan meal', board4: 'Four-metric board', histTitle: '📋 History (with attribution)', docCol: 'Patient',
     voiceHint: '🎤 Hold to speak, release to finish (demo)', voiceListening: '🎤 Listening… (demo: release to recognize)',
     voiceResult: 'Speech result', voiceParsed: '“Fasting glucose 6.5, BP 130/85 this morning”', voiceApplied: '✅ Auto-filled glucose 6.5 and BP 130/85',
     weightTitle: 'Weight & edema self-check', weightAlert: '⚠️ Weight up > 2kg in 3 days — fluid retention risk. Please confirm with your care team', weightOk: '✅ Logged, for care-team review',
@@ -166,6 +170,8 @@ I18N.ms = { // Bahasa Melayu (ms-MY)
   nav: {home:'Penjagaan', eat:'Pemakanan', labs:'Ujian', family:'Keluarga'},
   ringTitle: 'Gelang Kawalan Mingguan 80/20', ringSub: '18/22 kali mencapai sasaran', familyFeed: '👧 Anak Jiamin lihat tekanan darah anda 10 min lalu',
   liked: '❤️ Disukai', aiLunch: 'Mahu makan tengah hari? Nasi campur: sayur & tauhu dahulu, sisihkan 1/3 nasi!',
+    cardFasting: 'Selamat pagi! Masa untuk gula puasa + tekanan darah pagi.', cardDinner: 'Sebelum makan malam: ubat mengikut preskripsi, jalan 15 minit selepas makan.', cardBedtime: 'Semak kaki waktu tidur + kiraan air, kemudian rehat dengan tenang.',
+    seeTrend: '📊 Trend', shootPlate: '📸 Imbas pinggan', board4: 'Papan empat metrik', histTitle: '📋 Sejarah (dengan atribusi)', docCol: 'Pesakit',
   medTitle: 'Peti ubat hari ini (2 ubat)', takeAll: 'Ambil Semua', taken: '✅ Semua diambil',
   waterTitle: 'Cawan air hari ini', waterGoal: 'Had doktor: 1500ml',
   glucose: 'Gula darah (puasa)', bp: 'Tekanan darah pagi', recGlucose: '+ Rekod gula', recBP: '+ Rekod BP',
@@ -253,10 +259,10 @@ function renderPresenterBar(){
 }
 function aiCardText(){
   const s=timeSlot();
-  if(s==='fasting') return '早上好！该测空腹血糖 + 晨起血压了。';
+  if(s==='fasting') return t('cardFasting');
   if(s==='lunch') return t('aiLunch');
-  if(s==='dinner') return '晚餐前记得按医嘱服药，饭后动一动 15 分钟。';
-  return '睡前护足检查 + 喝水结算，然后安心休息。';
+  if(s==='dinner') return t('cardDinner');
+  return t('cardBedtime');
 }
 function glucoseLight(v){ return v<3.9?T.red : v>10?T.amber : T.green; }
 function bpLight(s,d){ return (s>=180||d>=110)?T.red : (s>=140||d>=90)?T.amber : T.green; }
@@ -288,8 +294,8 @@ function renderHome(){
     <div class="text-xs font-bold text-teal-800">💡 AI 今日行动卡 (${(SLOT_LABEL[timeSlot()]||{})[state.lang]||''} · ${timeSlot()})</div>
     <p class="text-base text-slate-800 font-medium mt-1.5 leading-relaxed" id="ai-card-text">${aiCardText()}</p>
     <div class="mt-3 flex gap-2">
-      <button onclick="openCamera()" class="flex-1 py-3 min-h-[48px] bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold rounded-xl">📸 拍餐盘</button>
-      <button onclick="switchTab('labs')" class="flex-1 py-3 min-h-[48px] bg-white border-2 border-teal-700 text-teal-800 text-sm font-bold rounded-xl">📊 看趋势</button>
+      <button onclick="openCamera()" class="flex-1 py-3 min-h-[48px] bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold rounded-xl">${t('shootPlate')}</button>
+      <button onclick="switchTab('labs')" class="flex-1 py-3 min-h-[48px] bg-white border-2 border-teal-700 text-teal-800 text-sm font-bold rounded-xl">${t('seeTrend')}</button>
     </div>
     <button onclick="openKnowledgeHub()" class="mt-2 w-full py-2.5 min-h-[44px] bg-white/70 border border-teal-200 text-teal-800 text-xs font-bold rounded-xl">📚 ${state.lang==='en'?'Learn: kidney · glucose · BP · lipids':state.lang==='ms'?'Belajar: buah pinggang · gula · BP · lemak':'📚 学一点：肾病 · 血糖 · 血压 · 血脂'}</button>
   </div>
@@ -407,7 +413,7 @@ function renderLabs(){
   el.innerHTML=`
   <div class="bg-white p-4 rounded-2xl border border-slate-200">
     <div class="flex items-center justify-between mb-3">
-      <span class="text-base font-bold text-slate-900">四维核心看板</span>
+      <span class="text-base font-bold text-slate-900">${t('board4')}</span>
       <button onclick="openSheet('sheet-report')" class="px-3 py-2.5 min-h-[48px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl">${t('reportBtn')}</button>
     </div>
     <div class="grid grid-cols-4 gap-1.5 mb-3" id="metric-switcher">
@@ -417,7 +423,7 @@ function renderLabs(){
     <div id="metric-panel"></div>
   </div>
   <div class="bg-white p-4 rounded-2xl border border-slate-200">
-    <div class="text-base font-bold text-slate-900 mb-3">📋 历史流水 (关联归因)</div>
+    <div class="text-base font-bold text-slate-900 mb-3">${t('histTitle')}</div>
     ${hist.map(([time,val,lk,ctx,act])=>`
     <div class="mb-2.5 p-3 rounded-xl border border-slate-200">
       <div class="flex items-center justify-between"><span class="text-xs text-slate-500 font-bold">${time}</span>${light(lk==='red'?'red':lk==='amber'?'amber':'green')}</div>
@@ -442,7 +448,7 @@ function doctorDashboard(){
     <div class="overflow-x-auto -mx-1 px-1">
       <table class="w-full text-xs">
         <thead><tr class="text-left text-slate-500 border-b border-slate-200">
-          <th class="py-2 pr-2 font-bold">患者</th><th class="py-2 pr-2 font-bold">${t('docTir')}</th>
+          <th class="py-2 pr-2 font-bold">${t('docCol')}</th><th class="py-2 pr-2 font-bold">${t('docTir')}</th>
           <th class="py-2 pr-2 font-bold">${t('docRisk')}</th><th class="py-2 pr-2 font-bold">${t('docEvents')}</th>
           <th class="py-2 font-bold">${t('docSLA')}</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
