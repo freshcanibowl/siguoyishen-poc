@@ -518,8 +518,8 @@ function renderFamily(){
 }
 
 /* ===================== sheets & overlays ===================== */
-function openSheet(id){ document.getElementById(id).classList.remove('hidden'); }
-function closeSheet(id){ document.getElementById(id).classList.add('hidden'); }
+function openSheet(id){ const el=document.getElementById(id); if(el) el.classList.remove('hidden'); }
+function closeSheet(id){ const el=document.getElementById(id); if(el) el.classList.add('hidden'); }
 
 /* ---- camera / AI meal + lab OCR + device OCR + med box (simulated) ---- */
 const CAM_MODES = ['food','lab','device','pill'];
@@ -545,7 +545,7 @@ function renderCamTabs(){
 }
 function openCamera(){
   camMode = 'food';
-  const ov=document.getElementById('overlays');
+  const ov=document.getElementById('transient-overlay');
   ov.innerHTML=`
   <div id="cam-view" class="absolute inset-0 bg-slate-900/95 z-40 flex flex-col items-center justify-center px-6"
        ontouchstart="camTouchStart(event)" ontouchend="camTouchEnd(event)" onmousedown="camTouchStart(event)" onmouseup="camTouchEnd(event)">
@@ -571,16 +571,17 @@ function camTouchEnd(e){
   if(camSwipeX-x>40) swipeCam('left'); else if(x-camSwipeX>40) swipeCam('right');
   camSwipeX=null;
 }
-function closeOverlay(){ document.getElementById('overlays').innerHTML=''; }
+function closeOverlay(){ document.getElementById('transient-overlay').innerHTML=''; }
 function simulateScan(btn){
   btn.disabled=true;
+  const targetEl=()=>document.getElementById('transient-overlay');
   const mode = camMode;
   const glyphs={food:'🍛',lab:'📋',device:'📟',pill:'💊'};
   if(document.getElementById('cam-frame')) document.getElementById('cam-frame').textContent = glyphs[mode];
   btn.innerText=t('searching');
   if(scanTimer) clearTimeout(scanTimer);
   scanTimer=setTimeout(()=>{
-    const ov=document.getElementById('overlays');
+    const ov=document.getElementById('transient-overlay');
     if(mode==='device'){
       // simulated BP/glucose meter screen OCR → value confirmation dialog
       ov.innerHTML=`
@@ -670,7 +671,7 @@ function simulateScan(btn){
 /* ---- voice long-press entry (simulated) ---- */
 let voicePressTimer=null, voicePressed=false;
 function openVoiceSheet(){
-  const ov=document.getElementById('overlays');
+  const ov=document.getElementById('transient-overlay');
   ov.innerHTML=`
   <div class="absolute inset-0 bg-slate-900/80 z-40 flex flex-col items-center justify-center px-6">
     <div id="voice-box" class="w-40 h-40 rounded-full bg-[#0F766E] flex items-center justify-center text-6xl text-white select-none cursor-pointer"
@@ -858,7 +859,7 @@ function saveBP(){
 /* ---- SOS overlay ---- */
 function openSOS(){ state.sos={mode:'pick',round:0,timer:null,seconds:0}; renderSOS(); }
 function renderSOS(){
-  const ov=document.getElementById('overlays');
+  const ov=document.getElementById('transient-overlay');
   const s=state.sos;
   let body='';
   if(s.mode==='pick'){

@@ -79,3 +79,7 @@ Verified: full flow smoke pass post-patch; APK www re-synced. Commit: `stage 7: 
 ## Ship status (final, stage 8)
 All slices complete, all audits passed, repo pushed. Per-language i18n verification added to regression suite (zh/en/ms action-card text asserted directly — caught a block-placement regression the generic smoke missed).
 Devpost submission remains: learner-authored video + copy (agent does not author).
+## Revisions (stage 9: PWA staleness bug + overlay layering)
+Two real bugs found while recording the demo:
+1. **PWA cache staleness (critical)**: sw.js served the OLD cached index.html/app.js forever (cache-first, no version bump) — users could never receive updates. Fixed: cache v2, network-first strategy with cache fallback, origin-scoped.
+2. **Overlay layering (critical UX)**: closeOverlay() wiped the entire #overlays container including boot-built quick-entry/report sheets — after using SOS once, glucose/BP entry and doctor report were permanently broken until reload. Fixed: new #transient-overlay layer for SOS/camera/voice/scan results; boot sheets live in #overlays; openSheet/closeSheet null-guarded. Verified in real browser: sheets survive SOS and camera+scan cycles.
