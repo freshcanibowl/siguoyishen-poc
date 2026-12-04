@@ -76,3 +76,6 @@ Skills found & installed via skills.sh ecosystem: vercel-labs/agent-skills@web-d
 - autocomplete="off" on numeric inputs; placeholders end with …; literal ... → …
 - transition-all → explicit transition; prefers-reduced-motion honored (animations collapse to .01ms)
 Verified: full flow smoke pass post-patch; APK www re-synced. Commit: `stage 7: UX upgrade per Vercel Web Interface Guidelines (17 fixes)`.
+## Ship status (final, stage 8)
+All slices complete, all audits passed, repo pushed. Per-language i18n verification added to regression suite (zh/en/ms action-card text asserted directly — caught a block-placement regression the generic smoke missed).
+Devpost submission remains: learner-authored video + copy (agent does not author).
